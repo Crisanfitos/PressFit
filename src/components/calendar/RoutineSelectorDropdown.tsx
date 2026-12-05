@@ -1,7 +1,29 @@
 import React from 'react';
-import { View, Text, StyleSheet, TouchableOpacity, Animated } from 'react-native';
+import { View, Text, StyleSheet, TouchableOpacity, Animated, ScrollView } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { WeeklyRoutine } from './calendarTypes';
+
+export const formatRoutineMetadata = (routine: WeeklyRoutine): string | null => {
+    const parts: string[] = [];
+    if (typeof routine.objetivo === 'string' && routine.objetivo.trim().length > 0) {
+        parts.push(routine.objetivo.trim());
+    }
+    if (routine.activa) {
+        parts.push('Activa');
+    } else {
+        const rawDate = routine.updated_at || routine.created_at;
+        if (typeof rawDate === 'string' && rawDate.length >= 10) {
+            const parsed = new Date(rawDate);
+            if (!Number.isNaN(parsed.getTime())) {
+                const day = String(parsed.getDate()).padStart(2, '0');
+                const month = String(parsed.getMonth() + 1).padStart(2, '0');
+                const year = String(parsed.getFullYear()).slice(-2);
+                parts.push(`${day}/${month}/${year}`);
+            }
+        }
+    }
+    return parts.length > 0 ? parts.join(' · ') : null;
+};
 
 export interface RoutineSelectorDropdownProps {
     selectedRoutine: WeeklyRoutine | null;
@@ -57,7 +79,10 @@ export const RoutineSelectorDropdown: React.FC<RoutineSelectorDropdownProps> = (
                     { height: dropdownHeight, backgroundColor: colors.surface },
                 ]}
             >
-                {routines.map((routine) => (
+                <ScrollView nestedScrollEnabled showsVerticalScrollIndicator={false}>
+                {routines.map((routine) => {
+                    const metadata = formatRoutineMetadata(routine);
+                    return (
                     <View
                         key={routine.id}
                         style={[styles.dropdownItem, { borderTopColor: colors.border }]}
@@ -80,6 +105,15 @@ export const RoutineSelectorDropdown: React.FC<RoutineSelectorDropdownProps> = (
                             >
                                 {routine.nombre}
                             </Text>
+                            {metadata ? (
+                                <Text
+                                    style={[styles.dropdownItemMeta, { color: colors.textSecondary }]}
+                                    numberOfLines={1}
+                                    testID={`routine-meta-${routine.id}`}
+                                >
+                                    {metadata}
+                                </Text>
+                            ) : null}
                         </TouchableOpacity>
                         {routine.activa ? (
                             <MaterialIcons
@@ -102,7 +136,9 @@ export const RoutineSelectorDropdown: React.FC<RoutineSelectorDropdownProps> = (
                             </TouchableOpacity>
                         )}
                     </View>
-                ))}
+                    );
+                })}
+                </ScrollView>
             </Animated.View>
         </View>
     );
@@ -136,11 +172,15 @@ const styles = StyleSheet.create({
     dropdownItem: {
         flexDirection: 'row',
         alignItems: 'center',
-        padding: 16,
+        paddingHorizontal: 16,
+        paddingVertical: 12,
         borderTopWidth: 1,
     },
     dropdownItemText: {
         fontSize: 16,
-        flex: 1,
+    },
+    dropdownItemMeta: {
+        fontSize: 12,
+        marginTop: 2,
     },
 });

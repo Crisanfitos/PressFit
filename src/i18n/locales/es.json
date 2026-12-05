@@ -320,7 +320,11 @@
   },
   "drawer": {
     "presetRoutines": "Plantillas Prémium",
-    "exerciseCatalog": "Catálogo de Ejercicios"
+    "presetRoutinesSubtitle": "Programas guiados listos para activar",
+    "routineEditor": "Mis Plantillas",
+    "routineEditorSubtitle": "Crea, edita y organiza tus rutinas",
+    "exerciseCatalog": "Catálogo de Ejercicios",
+    "exerciseCatalogSubtitle": "Explora técnica, músculos y vídeos"
   },
   "presetRoutines": {
     "title": "Plantillas Prémium",

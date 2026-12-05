@@ -17,6 +17,7 @@ import KeyboardAwareContainer from '../components/KeyboardAwareContainer';
 import { useTheme } from '../context/ThemeContext';
 import { AuthContext } from '../context/AuthContext';
 import { RoutineService } from '../services/RoutineService';
+import { formatRoutineMetadata } from '../components/calendar/RoutineSelectorDropdown';
 
 interface WeeklyRoutine {
     id: string;
@@ -187,6 +188,11 @@ const RoutineEditorScreen: React.FC<RoutineEditorScreenProps> = ({ navigation })
         },
         routineGoal: {
             fontSize: 14,
+            color: colors.textSecondary,
+            marginBottom: 8,
+        },
+        routineMeta: {
+            fontSize: 12,
             color: colors.textSecondary,
             marginBottom: 12,
         },
@@ -362,6 +368,15 @@ const RoutineEditorScreen: React.FC<RoutineEditorScreenProps> = ({ navigation })
 
                                 {routine.objetivo && (
                                     <Text style={styles.routineGoal}>{routine.objetivo}</Text>
+                                )}
+
+                                {formatRoutineMetadata({ ...routine, objetivo: undefined }) && (
+                                    <Text
+                                        style={styles.routineMeta}
+                                        testID={`routine-editor-meta-${index}`}
+                                    >
+                                        {formatRoutineMetadata({ ...routine, objetivo: undefined })}
+                                    </Text>
                                 )}
 
                                 <View style={styles.routineActions}>

@@ -356,11 +356,48 @@ describe('Calendar Sub-components (PF-269)', () => {
             expect(activateBtn).toBeTruthy();
 
             const routineItem = await findByText('Push Pull Legs');
-            fireEvent.press(routineItem);
+            await fireEvent.press(routineItem);
             expect(mockSelect).toHaveBeenCalledWith(mockRoutines[1]);
 
-            fireEvent.press(activateBtn);
+            await fireEvent.press(activateBtn);
             expect(mockActivate).toHaveBeenCalledWith('r-2');
+        });
+
+        it('renders secondary metadata to disambiguate duplicate routine names (PF-463)', async () => {
+            const duplicateRoutines: WeeklyRoutine[] = [
+                {
+                    id: 'dup-1',
+                    nombre: 'Upper Lower',
+                    objetivo: 'Fuerza 4 días',
+                    activa: true,
+                    created_at: '2026-10-01T10:00:00.000Z',
+                },
+                {
+                    id: 'dup-2',
+                    nombre: 'Upper Lower',
+                    objetivo: 'Hipertrofia',
+                    activa: false,
+                    created_at: '2026-11-15T10:00:00.000Z',
+                },
+            ];
+
+            const { getByTestId } = await render(
+                <RoutineSelectorDropdown
+                    selectedRoutine={duplicateRoutines[0]}
+                    routines={duplicateRoutines}
+                    showRoutineSelector={true}
+                    dropdownHeight={new Animated.Value(136)}
+                    colors={mockColors}
+                    onToggle={jest.fn()}
+                    onSelectRoutine={jest.fn()}
+                    onActivateRoutine={jest.fn()}
+                />
+            );
+
+            const meta1 = getByTestId('routine-meta-dup-1');
+            const meta2 = getByTestId('routine-meta-dup-2');
+            expect(meta1.props.children).toContain('Fuerza 4 días · Activa');
+            expect(meta2.props.children).toContain('Hipertrofia · 15/11/26');
         });
     });
 });
