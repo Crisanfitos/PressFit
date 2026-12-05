@@ -18,6 +18,7 @@ import { PresetRoutine } from '../types/models';
 import { PresetRoutineCard } from '../components/PresetRoutineCard';
 import { PresetRoutineDetailModal } from '../components/PresetRoutineDetailModal';
 import { PresetHeroCard } from '../components/routine';
+import { getContrastOnPrimary } from '../theme/colors';
 
 const CATEGORY_FILTERS = ['Todas', 'Hipertrofia', 'Fuerza', 'Estética', 'Principiante'];
 const DAYS_FILTERS = [0, 3, 4, 6];
@@ -33,6 +34,8 @@ export const PresetRoutinesScreen: React.FC<{ navigation: any }> = ({ navigation
     const [selectedPreset, setSelectedPreset] = useState<PresetRoutine | null>(null);
     const [modalVisible, setModalVisible] = useState<boolean>(false);
     const [isImporting, setIsImporting] = useState<boolean>(false);
+    const [assignedRoutineName, setAssignedRoutineName] = useState<string | null>(null);
+    const onPrimaryColor = getContrastOnPrimary(colors);
 
     // Fetch and filter presets dynamically
     const filteredPresets = useMemo(() => {
@@ -86,16 +89,8 @@ export const PresetRoutinesScreen: React.FC<{ navigation: any }> = ({ navigation
             }
 
             setModalVisible(false);
-            Alert.alert(
-                t('presetRoutines.routineAssignedTitle', '¡Rutina Asignada!'),
-                t('presetRoutines.routineAssignedSuccess', `La rutina "${preset.nombre}" ha sido configurada como tu rutina semanal activa.`, { name: preset.nombre }),
-                [
-                    {
-                        text: t('presetRoutines.goToMyRoutines', 'Ir a Mis Rutinas'),
-                        onPress: () => navigation.navigate('RoutineEditor'),
-                    },
-                ]
-            );
+            setSelectedPreset(null);
+            setAssignedRoutineName(preset.nombre);
         } catch (error) {
             setIsImporting(false);
             Alert.alert(t('common.error', 'Error'), 'Ocurrió un error inesperado al importar la rutina.');
@@ -328,6 +323,47 @@ export const PresetRoutinesScreen: React.FC<{ navigation: any }> = ({ navigation
                 onClose={() => setModalVisible(false)}
                 onConfirmUse={handleConfirmImport}
             />
+
+            {/* In-tree confirmation overlay (avoids native AlertDialog racing Modal dismissal on Android API 37) */}
+            {assignedRoutineName !== null && (
+                <View style={styles.assignedOverlay} testID="preset-assigned-modal">
+                    <View
+                        style={[
+                            styles.assignedCard,
+                            {
+                                backgroundColor: colors.surface || '#121212',
+                                borderColor: colors.border || '#27272A',
+                            },
+                        ]}
+                    >
+                        <View style={[styles.assignedIconBox, { backgroundColor: `${colors.primary}20` }]}>
+                            <MaterialIcons name="check-circle" size={32} color={colors.primary} />
+                        </View>
+                        <Text style={[styles.assignedTitle, { color: colors.text }]}>
+                            {t('presetRoutines.routineAssignedTitle', '¡Rutina Asignada!')}
+                        </Text>
+                        <Text style={[styles.assignedMessage, { color: colors.textSecondary }]}>
+                            {t(
+                                'presetRoutines.routineAssignedSuccess',
+                                `La rutina "${assignedRoutineName}" ha sido configurada como tu rutina semanal activa.`,
+                                { name: assignedRoutineName }
+                            )}
+                        </Text>
+                        <TouchableOpacity
+                            testID="preset-assigned-go-routines-btn"
+                            style={[styles.assignedBtn, { backgroundColor: colors.primary }]}
+                            onPress={() => {
+                                setAssignedRoutineName(null);
+                                navigation.navigate('RoutineEditor');
+                            }}
+                        >
+                            <Text style={[styles.assignedBtnText, { color: onPrimaryColor }]}>
+                                {t('presetRoutines.goToMyRoutines', 'Ir a Mis Rutinas')}
+                            </Text>
+                        </TouchableOpacity>
+                    </View>
+                </View>
+            )}
         </SafeAreaView>
     );
 };
@@ -494,5 +530,52 @@ const styles = StyleSheet.create({
     },
     bottomSpacer: {
         height: 32,
+    },
+    assignedOverlay: {
+        ...StyleSheet.absoluteFillObject,
+        backgroundColor: 'rgba(0,0,0,0.72)',
+        justifyContent: 'center',
+        alignItems: 'center',
+        padding: 24,
+        zIndex: 50,
+    },
+    assignedCard: {
+        width: '100%',
+        maxWidth: 360,
+        borderRadius: 20,
+        borderWidth: 1,
+        padding: 24,
+        alignItems: 'center',
+    },
+    assignedIconBox: {
+        width: 56,
+        height: 56,
+        borderRadius: 28,
+        justifyContent: 'center',
+        alignItems: 'center',
+        marginBottom: 14,
+    },
+    assignedTitle: {
+        fontSize: 20,
+        fontWeight: '700',
+        textAlign: 'center',
+        marginBottom: 8,
+    },
+    assignedMessage: {
+        fontSize: 14,
+        lineHeight: 20,
+        textAlign: 'center',
+        marginBottom: 20,
+    },
+    assignedBtn: {
+        width: '100%',
+        paddingVertical: 14,
+        paddingHorizontal: 18,
+        borderRadius: 12,
+        alignItems: 'center',
+    },
+    assignedBtnText: {
+        fontSize: 15,
+        fontWeight: '700',
     },
 });
