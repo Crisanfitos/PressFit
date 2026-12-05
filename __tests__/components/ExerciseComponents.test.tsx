@@ -455,12 +455,14 @@ describe('Exercise Sub-components (PF-267)', () => {
     });
 
     describe('ExerciseVideoModal and ExerciseEmptyState', () => {
-        it('renders video modal when visible and handles close', async () => {
+        it('renders inline video player and secondary YouTube action inside ExerciseVideoModal (PF-466)', async () => {
             const mockClose = jest.fn();
-            const { getByText } = await render(
+            const { getByText, getByTestId } = await render(
                 <ExerciseVideoModal visible={true} videoId="dQw4w9WgXcQ" onClose={mockClose} />
             );
 
+            expect(getByTestId('exercise-inline-youtube-player')).toBeTruthy();
+            expect(getByTestId('youtube-iframe-mock')).toBeTruthy();
             expect(getByText('Ver en YouTube')).toBeTruthy();
         });
 
