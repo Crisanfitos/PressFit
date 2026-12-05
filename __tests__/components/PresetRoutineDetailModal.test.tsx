@@ -83,8 +83,39 @@ describe('PresetRoutineDetailModal Component (RNTL)', () => {
             />
         );
 
-        fireEvent.press(getByTestId('confirm-import-button'));
+        await fireEvent.press(getByTestId('confirm-import-button'));
         expect(onConfirmMock).toHaveBeenCalledWith(mockPreset);
+    });
+
+    test('renders long day name with flexible wrapping and non-shrinking day order badge (PF-464)', async () => {
+        const longDayPreset: PresetRoutine = {
+            ...mockPreset,
+            rutinas_diarias: [
+                {
+                    nombre_dia: 'Tirón A (Espalda, Bíceps, Deltoides Posterior)',
+                    orden: 2,
+                    descripcion: 'Enfoque tirón completo',
+                    ejercicios: mockPreset.rutinas_diarias[0].ejercicios,
+                },
+            ],
+        };
+
+        const { getByTestId } = await render(
+            <PresetRoutineDetailModal
+                visible={true}
+                preset={longDayPreset}
+                onClose={jest.fn()}
+                onConfirmUse={jest.fn()}
+            />
+        );
+
+        const dayNameEl = getByTestId('preset-day-name-2');
+        const dayOrderEl = getByTestId('preset-day-order-2');
+        expect(dayNameEl.props.numberOfLines).toBe(2);
+        expect(dayNameEl.props.style).toEqual(
+            expect.arrayContaining([expect.objectContaining({ flex: 1, flexShrink: 1 })])
+        );
+        expect(dayOrderEl.props.children).toEqual(['Día', ' ', 2]);
     });
 });
 

@@ -17,6 +17,7 @@ import KeyboardAwareContainer from '../components/KeyboardAwareContainer';
 import { useTheme } from '../context/ThemeContext';
 import { AuthContext } from '../context/AuthContext';
 import { RoutineService } from '../services/RoutineService';
+import { getContrastOnPrimary } from '../theme/colors';
 import { formatRoutineMetadata } from '../components/calendar/RoutineSelectorDropdown';
 
 interface WeeklyRoutine {
@@ -37,6 +38,7 @@ const RoutineEditorScreen: React.FC<RoutineEditorScreenProps> = ({ navigation })
     const { t } = useTranslation();
     const { theme } = useTheme();
     const { colors } = theme;
+    const onPrimaryColor = getContrastOnPrimary(colors);
     const authContext = useContext(AuthContext);
     const userId = authContext?.user?.id;
 
@@ -182,7 +184,7 @@ const RoutineEditorScreen: React.FC<RoutineEditorScreenProps> = ({ navigation })
             borderRadius: 12,
         },
         activeBadgeText: {
-            color: colors.textOnPrimary,
+            color: onPrimaryColor,
             fontSize: 12,
             fontWeight: '600',
         },
@@ -236,25 +238,32 @@ const RoutineEditorScreen: React.FC<RoutineEditorScreenProps> = ({ navigation })
             borderRadius: 12,
         },
         createButtonText: {
-            color: colors.textOnPrimary,
+            color: onPrimaryColor,
             fontSize: 16,
             fontWeight: '600',
         },
-        fab: {
-            position: 'absolute',
-            bottom: 100,
-            right: 20,
+        footerBar: {
+            paddingHorizontal: 20,
+            paddingTop: 12,
+            paddingBottom: 16,
+            borderTopWidth: 1,
+            borderTopColor: colors.border,
+            backgroundColor: colors.background,
+        },
+        footerCreateButton: {
             backgroundColor: colors.primary,
-            width: 60,
-            height: 60,
-            borderRadius: 30,
+            borderRadius: 14,
+            paddingVertical: 14,
+            paddingHorizontal: 20,
+            flexDirection: 'row',
             alignItems: 'center',
             justifyContent: 'center',
-            shadowColor: '#000',
-            shadowOffset: { width: 0, height: 4 },
-            shadowOpacity: 0.3,
-            shadowRadius: 8,
-            elevation: 8,
+            gap: 8,
+        },
+        footerCreateButtonText: {
+            color: onPrimaryColor,
+            fontSize: 16,
+            fontWeight: '700',
         },
         // Modal styles
         modalOverlay: {
@@ -317,7 +326,7 @@ const RoutineEditorScreen: React.FC<RoutineEditorScreenProps> = ({ navigation })
             backgroundColor: colors.primary,
         },
         confirmButtonText: {
-            color: colors.textOnPrimary,
+            color: onPrimaryColor,
             fontSize: 16,
             fontWeight: '600',
         },
@@ -338,7 +347,7 @@ const RoutineEditorScreen: React.FC<RoutineEditorScreenProps> = ({ navigation })
                 <Text style={styles.headerTitle}>{t('routineEditor.title', 'Mis Plantillas')}</Text>
             </View>
 
-            <ScrollView style={styles.content} contentContainerStyle={{ paddingBottom: 100 }}>
+            <ScrollView style={styles.content} contentContainerStyle={{ paddingBottom: 24 }}>
                 {routines.length === 0 && !loading ? (
                     <View style={styles.emptyState}>
                         <MaterialIcons name="fitness-center" size={64} color={colors.textSecondary} />
@@ -424,15 +433,20 @@ const RoutineEditorScreen: React.FC<RoutineEditorScreenProps> = ({ navigation })
                 )}
             </ScrollView>
 
-            {/* FAB */}
+            {/* Dedicated non-overlapping footer CTA (preserves create-routine-fab testID) */}
             {routines.length > 0 && (
-                <TouchableOpacity
-                    testID="create-routine-fab"
-                    style={styles.fab}
-                    onPress={() => setShowCreateModal(true)}
-                >
-                    <MaterialIcons name="add" size={28} color={colors.textOnPrimary} />
-                </TouchableOpacity>
+                <View style={styles.footerBar} testID="routine-editor-footer">
+                    <TouchableOpacity
+                        testID="create-routine-fab"
+                        style={styles.footerCreateButton}
+                        onPress={() => setShowCreateModal(true)}
+                    >
+                        <MaterialIcons name="add" size={22} color={onPrimaryColor} />
+                        <Text style={styles.footerCreateButtonText}>
+                            {t('routineEditor.newRoutine', 'Nueva Plantilla')}
+                        </Text>
+                    </TouchableOpacity>
+                </View>
             )}
 
             {/* Create Modal */}

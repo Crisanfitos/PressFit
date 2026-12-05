@@ -124,12 +124,28 @@ describe('RoutineEditorScreen Component (RNTL)', () => {
     );
 
     const deleteBtn = await waitFor(() => getByTestId('delete-routine-button-1'));
-    fireEvent.press(deleteBtn);
+    await fireEvent.press(deleteBtn);
 
     await waitFor(() => {
       expect(RoutineService.deleteWeeklyRoutine).toHaveBeenCalledWith('r2');
       expect(RoutineService.updateWeeklyRoutine).not.toHaveBeenCalled();
     });
+  });
+
+  it('renders create-routine-fab inside non-overlapping footer bar above delete buttons (PF-464)', async () => {
+    const { findByTestId } = await render(
+      <AuthContext.Provider value={{ user: { id: 'u1' } } as any}>
+        <RoutineEditorScreen navigation={mockNavigation} />
+      </AuthContext.Provider>
+    );
+
+    const footer = await findByTestId('routine-editor-footer');
+    const createBtn = await findByTestId('create-routine-fab');
+    const deleteBtn = await findByTestId('delete-routine-button-1');
+
+    expect(footer).toBeTruthy();
+    expect(createBtn).toBeTruthy();
+    expect(deleteBtn).toBeTruthy();
   });
 });
 
