@@ -18,6 +18,7 @@ interface AuthContextType {
     signInWithEmail: (email: string, password: string) => Promise<any>;
     signUpWithEmail: (email: string, password: string, fullName: string) => Promise<any>;
     signOut: () => Promise<void>;
+    resetPasswordForEmail?: (email: string) => Promise<void>;
 }
 
 export const AuthContext = createContext<AuthContextType | undefined>(undefined);
@@ -132,6 +133,11 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         await AuthService.signOut();
     }, []);
 
+    const resetPasswordForEmail = useCallback(async (email: string) => {
+        const { error } = await AuthService.resetPasswordForEmail(email);
+        if (error) throw error;
+    }, []);
+
     const value: AuthContextType = useMemo(() => ({
         user,
         session,
@@ -140,8 +146,9 @@ export const AuthProvider: React.FC<AuthProviderProps> = ({ children }) => {
         signInWithEmail,
         signUpWithEmail,
         signOut,
+        resetPasswordForEmail,
         isAuthenticated: !!user,
-    }), [user, session, isLoading, signInWithGoogle, signInWithEmail, signUpWithEmail, signOut]);
+    }), [user, session, isLoading, signInWithGoogle, signInWithEmail, signUpWithEmail, signOut, resetPasswordForEmail]);
 
     return (
         <AuthContext.Provider value={value}>
