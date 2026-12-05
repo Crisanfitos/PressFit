@@ -2,6 +2,7 @@ import React, { createContext, useState, useContext, ReactNode, useCallback, use
 import { Modal, View, Text, TouchableOpacity, StyleSheet, Dimensions } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTheme } from './ThemeContext';
+import { getContrastOnPrimary } from '../theme/colors';
 import { Toast, ToastConfig, ToastType, ToastPosition } from '../components/Toast';
 
 const { width } = Dimensions.get('window');
@@ -13,6 +14,7 @@ export interface AlertButton {
     text: string;
     onPress?: () => void;
     style?: 'default' | 'cancel' | 'destructive';
+    testID?: string;
 }
 
 export interface AlertConfig {
@@ -168,20 +170,20 @@ export const AlertProvider: React.FC<AlertProviderProps> = ({ children }) => {
             borderColor: colors.border,
         },
         destructiveButton: {
-            backgroundColor: colors.statusError,
+            backgroundColor: colors.error || colors.statusError,
         },
         buttonText: {
             fontSize: 15,
             fontWeight: '600',
         },
         defaultButtonText: {
-            color: colors.textOnPrimary,
+            color: getContrastOnPrimary(colors),
         },
         cancelButtonText: {
             color: colors.text,
         },
         destructiveButtonText: {
-            color: '#fff',
+            color: colors.onError || colors.statusErrorText || '#ffffff',
         },
     }), [colors]);
 
@@ -229,6 +231,7 @@ export const AlertProvider: React.FC<AlertProviderProps> = ({ children }) => {
                             {config.buttons?.map((button, index) => (
                                 <TouchableOpacity
                                     key={index}
+                                    testID={button.testID || `alert-button-${button.style || index}`}
                                     style={[
                                         styles.button,
                                         button.style === 'destructive' ? styles.destructiveButton :

@@ -34,7 +34,7 @@ const LogoutConfirmationModal: React.FC<LogoutConfirmationModalProps> = ({ visib
             width: 48,
             height: 48,
             borderRadius: 24,
-            backgroundColor: '#fee2e2',
+            backgroundColor: colors.statusErrorBg || colors.errorContainer || 'rgba(239, 68, 68, 0.16)',
             justifyContent: 'center',
             alignItems: 'center',
             marginBottom: 16,
@@ -60,29 +60,37 @@ const LogoutConfirmationModal: React.FC<LogoutConfirmationModalProps> = ({ visib
         },
         cancelButton: {
             flex: 1,
-            padding: 16,
+            flexDirection: 'row',
+            gap: 6,
+            paddingVertical: 14,
+            paddingHorizontal: 12,
             borderRadius: 12,
             backgroundColor: colors.surface,
             borderWidth: 1,
             borderColor: colors.border,
-            alignItems: 'center'
+            alignItems: 'center',
+            justifyContent: 'center',
         },
         cancelButtonText: {
-            fontSize: 16,
+            fontSize: 15,
             fontWeight: '600',
             color: colors.text
         },
         confirmButton: {
             flex: 1,
-            padding: 16,
+            flexDirection: 'row',
+            gap: 6,
+            paddingVertical: 14,
+            paddingHorizontal: 12,
             borderRadius: 12,
-            backgroundColor: '#ef4444',
-            alignItems: 'center'
+            backgroundColor: colors.error || colors.statusError || '#ef4444',
+            alignItems: 'center',
+            justifyContent: 'center',
         },
         confirmButtonText: {
-            fontSize: 16,
+            fontSize: 15,
             fontWeight: 'bold',
-            color: '#fff'
+            color: colors.onError || colors.statusErrorText || '#ffffff',
         }
     }), [colors]);
 
@@ -91,7 +99,7 @@ const LogoutConfirmationModal: React.FC<LogoutConfirmationModalProps> = ({ visib
             <View style={styles.overlay}>
                 <View style={styles.modalContent} testID="logout-confirmation-modal-content">
                     <View style={styles.iconContainer}>
-                        <MaterialIcons name="logout" size={24} color="#ef4444" />
+                        <MaterialIcons name="logout" size={24} color={colors.error || colors.statusError || '#ef4444'} />
                     </View>
 
                     <Text style={styles.modalTitle}>{t('auth.logout')}</Text>
@@ -99,10 +107,12 @@ const LogoutConfirmationModal: React.FC<LogoutConfirmationModalProps> = ({ visib
 
                     <View style={styles.buttonContainer}>
                         <TouchableOpacity style={styles.cancelButton} onPress={onClose} testID="logout-cancel-button">
-                            <MaterialIcons name="close" size={28} color={colors.text} />
+                            <MaterialIcons name="close" size={20} color={colors.text} />
+                            <Text style={styles.cancelButtonText}>{t('common.cancel', 'Cancelar')}</Text>
                         </TouchableOpacity>
                         <TouchableOpacity style={styles.confirmButton} onPress={onConfirm} testID="logout-confirm-button">
-                            <MaterialIcons name="check" size={28} color="#fff" />
+                            <MaterialIcons name="check" size={20} color={colors.onError || colors.statusErrorText || '#ffffff'} />
+                            <Text style={styles.confirmButtonText}>{t('auth.logoutConfirmAction', 'Salir')}</Text>
                         </TouchableOpacity>
                     </View>
                 </View>

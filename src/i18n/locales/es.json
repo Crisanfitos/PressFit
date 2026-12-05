@@ -43,6 +43,7 @@
     "login": "Iniciar Sesión",
     "signUp": "Crear Cuenta",
     "logout": "Cerrar Sesión",
+    "logoutConfirmAction": "Salir",
     "logoutConfirmation": "¿Estás seguro de que deseas cerrar sesión en tu cuenta?",
     "email": "Correo Electrónico",
     "password": "Contraseña",

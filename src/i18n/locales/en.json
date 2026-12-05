@@ -43,6 +43,7 @@
     "login": "Log In",
     "signUp": "Sign Up",
     "logout": "Log Out",
+    "logoutConfirmAction": "Sign Out",
     "logoutConfirmation": "Are you sure you want to log out of your account?",
     "email": "Email Address",
     "password": "Password",
