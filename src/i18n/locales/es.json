@@ -378,7 +378,7 @@
     "tabs": {
       "all": "Todos",
       "officials": "Oficiales",
-      "community": "Mis Ejercicios / Comunidad"
+      "community": "Comunidad"
     },
     "badges": {
       "official": "Oficial",
@@ -409,7 +409,11 @@
     "difficulties": {
       "principiante": "Principiante",
       "intermedio": "Intermedio",
-      "avanzado": "Avanzado"
+      "avanzado": "Avanzado",
+      "beginner": "Principiante",
+      "intermediate": "Intermedio",
+      "advanced": "Avanzado",
+      "normal": "Normal"
     },
     "categories": {
       "fuerza": "Fuerza",

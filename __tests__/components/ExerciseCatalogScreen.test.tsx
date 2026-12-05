@@ -61,28 +61,34 @@ describe('ExerciseCatalogScreen Component (RNTL)', () => {
         expect(getByTestId('exercise-catalog-list')).toBeTruthy();
     });
 
-    it('toggles filters visibility when pressing the search bar tune button (PF-411)', async () => {
+    it('keeps primary muscle visible 1-tap and toggles secondary/category/difficulty filters via tune button (PF-465)', async () => {
         const { getByTestId, queryByText } = await render(
             <ExerciseCatalogScreen navigation={mockNavigation} />
         );
 
-        // Inicialmente los filtros están visibles (showFilters = true)
+        // Inicialmente: Músculo Principal visible en 1-tap, filtros avanzados colapsados (showFilters = false)
         expect(queryByText('Músculo Principal')).toBeTruthy();
+        expect(queryByText('Músculo Secundario')).toBeNull();
+        expect(queryByText('Categoría')).toBeNull();
+        expect(queryByText('Dificultad')).toBeNull();
 
-        // Presionar tune button para ocultar filtros
+        // Presionar tune button para expandir filtros avanzados
         const tuneBtn = getByTestId('exercise-search-tune-button');
         await act(async () => {
-            fireEvent.press(tuneBtn);
+            await fireEvent.press(tuneBtn);
         });
 
-        // Ahora los filtros están ocultos
-        expect(queryByText('Músculo Principal')).toBeNull();
+        expect(queryByText('Músculo Principal')).toBeTruthy();
+        expect(queryByText('Músculo Secundario')).toBeTruthy();
+        expect(queryByText('Categoría')).toBeTruthy();
+        expect(queryByText('Dificultad')).toBeTruthy();
 
-        // Presionar de nuevo para volver a mostrar
+        // Presionar de nuevo para volver a colapsar filtros avanzados
         await act(async () => {
-            fireEvent.press(tuneBtn);
+            await fireEvent.press(tuneBtn);
         });
         expect(queryByText('Músculo Principal')).toBeTruthy();
+        expect(queryByText('Músculo Secundario')).toBeNull();
     });
 
     it('renders translated BentoBar metrics and filter chips in ES and EN (PF-411)', async () => {
@@ -222,7 +228,7 @@ describe('ExerciseCatalogScreen Component (RNTL)', () => {
 
         expect(getByText('Todos')).toBeTruthy();
         expect(getByText('Oficiales')).toBeTruthy();
-        expect(getByText('Mis Ejercicios / Comunidad')).toBeTruthy();
+        expect(getByText('Comunidad')).toBeTruthy();
 
         // Press officials tab
         await act(async () => {
@@ -241,5 +247,40 @@ describe('ExerciseCatalogScreen Component (RNTL)', () => {
             fireEvent.press(allTab);
         });
         expect(mockSetCatalogTab).toHaveBeenCalledWith('all');
+    });
+
+    it('displays active filter badge and empty-state clear button when filters produce zero results (PF-465)', async () => {
+        const mockClearAll = jest.fn();
+        mockUseExerciseController.mockReturnValue({
+            exercises: [],
+            loading: false,
+            searchQuery: '',
+            catalogTab: 'all',
+            setCatalogTab: jest.fn(),
+            filters: { primaryMuscle: 'Pecho', difficulty: 'Beginner' },
+            filterOptions: {
+                primaryMuscles: ['Pecho'],
+                secondaryMuscles: [],
+                categories: [],
+                difficulties: ['Beginner'],
+            },
+            setSearchQuery: jest.fn(),
+            setFilter: jest.fn(),
+            clearFilter: jest.fn(),
+            clearAllFilters: mockClearAll,
+            loadExercises: jest.fn(),
+            hasActiveFilters: true,
+        } as any);
+
+        const { getByTestId, getByText } = await render(
+            <ExerciseCatalogScreen navigation={mockNavigation} />
+        );
+
+        expect(getByTestId('filter-active-count-badge')).toBeTruthy();
+        expect(getByText('2')).toBeTruthy();
+
+        const clearBtn = getByTestId('clear-catalog-filters-btn');
+        await fireEvent.press(clearBtn);
+        expect(mockClearAll).toHaveBeenCalledTimes(1);
     });
 });
