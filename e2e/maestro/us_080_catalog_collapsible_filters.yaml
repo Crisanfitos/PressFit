@@ -1,0 +1,194 @@
+appId: com.crisanfitos.PressFit_Expo
+---
+# us_080_catalog_collapsible_filters.yaml — US-080: Filtros colapsables en Catálogo, Drawers y Detalle (PF-463..PF-466)
+- launchApp:
+    clearState: true
+
+- extendedWaitUntil:
+    visible: ".*8081.*"
+    timeout: 20000
+
+- tapOn:
+    text: ".*8081.*"
+
+- runFlow:
+    when:
+      visible: ".*developer menu.*"
+    commands:
+      - back
+
+- tapOn:
+    text: "Continue"
+    optional: true
+
+- tapOn:
+    text: "Continue"
+    optional: true
+
+- runFlow:
+    when:
+      visible: ".*developer menu.*"
+    commands:
+      - back
+
+- extendedWaitUntil:
+    visible:
+      id: "welcome-screen"
+    timeout: 40000
+
+- tapOn:
+    text: "Continue"
+    optional: true
+
+- runFlow:
+    when:
+      visible: ".*developer menu.*"
+    commands:
+      - back
+
+- tapOn:
+    id: "login-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "email-input"
+    timeout: 10000
+
+- tapOn:
+    id: "email-input"
+
+- inputText: ${E2E_TEST_EMAIL}
+
+- tapOn:
+    id: "password-input"
+
+- inputText: ${E2E_TEST_PASSWORD}
+
+- hideKeyboard
+
+- tapOn:
+    id: "login-submit-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "monthly-calendar-screen"
+    timeout: 15000
+
+# 1. Verificar botón header-new-routine-btn (sin FAB redundante) y SideDrawer enriquecido (PF-463)
+- assertVisible:
+    id: "header-new-routine-btn"
+
+- tapOn:
+    id: "hamburger-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "side-drawer"
+    timeout: 5000
+
+- assertVisible:
+    id: "drawer-item-routine-editor"
+
+- tapOn:
+    id: "drawer-item-exercise-catalog"
+
+- extendedWaitUntil:
+    visible:
+      id: "exercise-catalog-screen"
+    timeout: 10000
+
+# 2. Verificar filtros colapsables por defecto y pestaña Comunidad acortada (PF-465)
+- assertVisible:
+    id: "catalog-tab-community"
+
+- assertVisible:
+    text: "Comunidad"
+
+- assertVisible:
+    text: ".*Músculo Principal.*"
+
+- assertNotVisible:
+    text: ".*Dificultad.*"
+
+# 3. Expandir filtros avanzados desde tune button y verificar dificultades en español
+- tapOn:
+    id: "exercise-search-tune-button"
+
+- extendedWaitUntil:
+    visible:
+      text: ".*Dificultad.*"
+    timeout: 5000
+
+- assertVisible:
+    text: ".*Principiante.*"
+
+# 4. Seleccionar un filtro (músculo principal) y verificar badge numérico en tune button incluso al colapsar
+- tapOn:
+    id: "filter-chip-abdominales"
+
+- extendedWaitUntil:
+    visible:
+      id: "filter-active-count-badge"
+    timeout: 5000
+
+- tapOn:
+    id: "exercise-search-tune-button"
+
+- assertNotVisible:
+    text: ".*Dificultad.*"
+
+- assertVisible:
+    id: "filter-active-count-badge"
+
+# 5. Entrar al detalle del ejercicio filtrado y volver limpio (PF-466)
+- tapOn:
+    text: ".*Ab Wheel Rollout.*"
+
+- extendedWaitUntil:
+    visible:
+      id: "exercise-detail-screen"
+    timeout: 10000
+
+- assertVisible:
+    text: ".*Músculos Involucrados.*"
+
+- tapOn:
+    id: "exercise-detail-back-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "exercise-catalog-screen"
+    timeout: 10000
+
+- tapOn:
+    id: "exercise-catalog-back-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "monthly-calendar-screen"
+    timeout: 10000
+
+# 6. Cierre de sesión limpio
+- tapOn:
+    text: "Perfil"
+
+- scrollUntilVisible:
+    element:
+      id: "logout-button"
+    direction: DOWN
+
+- tapOn:
+    id: "logout-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "logout-confirm-button"
+    timeout: 5000
+
+- tapOn:
+    id: "logout-confirm-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "welcome-screen"
+    timeout: 10000

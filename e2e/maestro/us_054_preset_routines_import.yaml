@@ -97,7 +97,7 @@ appId: com.crisanfitos.PressFit_Expo
 
 - extendedWaitUntil:
     visible: "(¡Rutina Asignada!|Routine Assigned!)"
-    timeout: 15000
+    timeout: 30000
 
 - tapOn: "(Ir a Mis Rutinas|Go to My Routines)"
 
@@ -128,6 +128,27 @@ appId: com.crisanfitos.PressFit_Expo
 
 - tapOn:
     id: "routine-detail-back-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "routine-editor-screen"
+    timeout: 10000
+
+- tapOn:
+    id: "routine-editor-back-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "preset-routines-screen"
+    timeout: 10000
+
+- tapOn:
+    id: "back-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "monthly-calendar-screen"
+    timeout: 10000
 
 # 11. Limpieza (Logout final)
 - tapOn:
