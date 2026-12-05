@@ -320,7 +320,11 @@
   },
   "drawer": {
     "presetRoutines": "Premium Templates",
-    "exerciseCatalog": "Exercise Catalog"
+    "presetRoutinesSubtitle": "Curated programs ready to activate",
+    "routineEditor": "My Templates",
+    "routineEditorSubtitle": "Create, edit and organize your routines",
+    "exerciseCatalog": "Exercise Catalog",
+    "exerciseCatalogSubtitle": "Browse technique, muscles and videos"
   },
   "presetRoutines": {
     "title": "Premium Templates",

@@ -98,4 +98,29 @@ describe('MonthlyCalendarScreen Component (RNTL)', () => {
         // Should render "X de Y completadas" with dynamic counts
         expect(await findByText(/\d+ de \d+ completadas/i)).toBeTruthy();
     });
+
+    it('replaces redundant floating FAB with header CTA preserving edit-routine-fab testID and exposes Mis Plantillas in SideDrawer (PF-463)', async () => {
+        const { findByTestId, findAllByTestId, findByText } = await render(
+            <AuthContext.Provider value={{ user: { id: 'user-1' } } as any}>
+                <MonthlyCalendarScreen navigation={mockNavigation} />
+            </AuthContext.Provider>
+        );
+
+        const headerBtn = await findByTestId('header-new-routine-btn');
+        const aliasFab = await findByTestId('edit-routine-fab');
+        expect(headerBtn).toBeTruthy();
+        expect(aliasFab).toBeTruthy();
+
+        fireEvent.press(headerBtn);
+        expect(mockNavigation.navigate).toHaveBeenCalledWith('RoutineEditor');
+
+        const menuBtn = await findByTestId('hamburger-button');
+        fireEvent.press(menuBtn);
+
+        const routineEditorDrawerItems = await findAllByTestId('drawer-item-routine-editor');
+        expect(routineEditorDrawerItems.length).toBeGreaterThan(0);
+        expect(await findByText('Mis Plantillas')).toBeTruthy();
+        fireEvent.press(routineEditorDrawerItems[0]);
+        expect(mockNavigation.navigate).toHaveBeenCalledWith('RoutineEditor');
+    });
 });

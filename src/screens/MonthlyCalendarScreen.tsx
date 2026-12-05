@@ -28,7 +28,6 @@ import {
     CalendarGrid,
     CalendarLegend,
     RoutineSelectorDropdown,
-    CalendarFab,
     WeeklyDayPillsCarousel,
     TodayRoutineHeroCard,
     WeeklyRoutineDayCard,
@@ -71,12 +70,21 @@ const MonthlyCalendarScreen: React.FC<MonthlyCalendarScreenProps> = ({ navigatio
         {
             icon: 'stars',
             label: t('drawer.presetRoutines', 'Plantillas Prémium'),
+            subtitle: t('drawer.presetRoutinesSubtitle', 'Programas guiados listos para activar'),
             onPress: () => navigation.navigate('PresetRoutines'),
             testID: 'drawer-item-preset-routines',
         },
         {
+            icon: 'event-note',
+            label: t('drawer.routineEditor', 'Mis Plantillas'),
+            subtitle: t('drawer.routineEditorSubtitle', 'Crea, edita y organiza tus rutinas'),
+            onPress: () => navigation.navigate('RoutineEditor'),
+            testID: 'drawer-item-routine-editor',
+        },
+        {
             icon: 'library-books',
             label: t('drawer.exerciseCatalog', 'Catálogo de Ejercicios'),
+            subtitle: t('drawer.exerciseCatalogSubtitle', 'Explora técnica, músculos y vídeos'),
             onPress: () => navigation.navigate('ExerciseCatalog'),
             testID: 'drawer-item-exercise-catalog',
         },
@@ -199,7 +207,7 @@ const MonthlyCalendarScreen: React.FC<MonthlyCalendarScreenProps> = ({ navigatio
     }, [userId, selectedRoutine?.id, loadRoutines, loadWorkoutStats]);
 
     const toggleRoutineSelector = () => {
-        const toValue = showRoutineSelector ? 0 : Math.min(routines.length * 56, 224);
+        const toValue = showRoutineSelector ? 0 : Math.min(routines.length * 68, 272);
         Animated.timing(dropdownHeight, {
             toValue,
             duration: 200,
@@ -420,6 +428,13 @@ const MonthlyCalendarScreen: React.FC<MonthlyCalendarScreenProps> = ({ navigatio
                             onPress={() => navigation.navigate('RoutineEditor')}
                             testID="header-new-routine-btn"
                         >
+                            {/* Preserve edit-routine-fab testID for Maestro E2E flows after removing redundant CalendarFab */}
+                            <View
+                                testID="edit-routine-fab"
+                                accessibilityLabel="edit-routine-fab"
+                                pointerEvents="none"
+                                style={StyleSheet.absoluteFillObject}
+                            />
                             <MaterialIcons name="add" size={16} color={colors.primary} />
                             <Text style={[styles.newRoutineBtnText, { color: colors.primary }]}>
                                 Nueva
@@ -644,11 +659,6 @@ const MonthlyCalendarScreen: React.FC<MonthlyCalendarScreenProps> = ({ navigatio
                     </View>
                 )}
             </ScrollView>
-
-            <CalendarFab
-                colors={colors}
-                onPress={() => navigation.navigate('RoutineEditor')}
-            />
 
             <SideDrawer
                 visible={drawerVisible}

@@ -45,4 +45,25 @@ describe('SideDrawer Component (RNTL)', () => {
         expect(mockItemPress1).toHaveBeenCalledTimes(1);
         expect(mockItemPress2).not.toHaveBeenCalled();
     });
+
+    it('renders optional menu item subtitle when provided (PF-463)', async () => {
+        const { getByText } = await render(
+            <SideDrawer
+                visible={true}
+                onClose={mockOnClose}
+                menuItems={[
+                    {
+                        icon: 'stars',
+                        label: 'Plantillas Prémium',
+                        subtitle: 'Programas guiados listos para activar',
+                        onPress: jest.fn(),
+                        testID: 'drawer-item-preset-routines',
+                    },
+                ]}
+            />
+        );
+
+        expect(getByText('Plantillas Prémium')).toBeTruthy();
+        expect(getByText('Programas guiados listos para activar')).toBeTruthy();
+    });
 });

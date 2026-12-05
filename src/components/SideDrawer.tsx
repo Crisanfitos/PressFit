@@ -17,6 +17,7 @@ const DRAWER_WIDTH = SCREEN_WIDTH * 0.75;
 export interface MenuItem {
   icon: keyof typeof MaterialIcons.glyphMap;
   label: string;
+  subtitle?: string;
   onPress: () => void;
   testID?: string;
 }
@@ -118,7 +119,17 @@ export const SideDrawer: React.FC<SideDrawerProps> = ({ visible, onClose, menuIt
                   style={StyleSheet.absoluteFillObject}
                 />
                 <MaterialIcons name={item.icon} size={24} color={colors.textSecondary} />
-                <Text style={[styles.menuLabel, { color: colors.text }]}>{item.label}</Text>
+                <View style={styles.menuTextContainer}>
+                  <Text style={[styles.menuLabel, { color: colors.text }]}>{item.label}</Text>
+                  {item.subtitle ? (
+                    <Text
+                      style={[styles.menuSubtitle, { color: colors.textSecondary }]}
+                      numberOfLines={1}
+                    >
+                      {item.subtitle}
+                    </Text>
+                  ) : null}
+                </View>
                 <MaterialIcons name="chevron-right" size={20} color={colors.textSecondary} />
               </TouchableOpacity>
             ))}
@@ -173,9 +184,15 @@ const styles = StyleSheet.create({
     borderBottomWidth: StyleSheet.hairlineWidth,
     gap: 16,
   },
+  menuTextContainer: {
+    flex: 1,
+  },
   menuLabel: {
     fontSize: 16,
     fontWeight: '500',
-    flex: 1,
+  },
+  menuSubtitle: {
+    fontSize: 12,
+    marginTop: 2,
   },
 });
