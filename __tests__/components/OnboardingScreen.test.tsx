@@ -26,6 +26,7 @@ jest.mock('../../src/context/ThemeContext', () => ({
 describe('OnboardingScreen (PF-165)', () => {
   const mockNavigation: any = {
     navigate: jest.fn(),
+    replace: jest.fn(),
     goBack: jest.fn(),
   };
 
@@ -95,13 +96,15 @@ describe('OnboardingScreen (PF-165)', () => {
     });
     fireEvent.press(getByTestId('next-button'));
 
-    // Step 2: Days
+    // Step 2: Days — initially shows empty hint card
     await waitFor(() => {
+      expect(getByTestId('days-empty-hint-card')).toBeTruthy();
       expect(getByTestId('days-chip-4')).toBeTruthy();
     });
     fireEvent.press(getByTestId('days-chip-4'));
     await waitFor(() => {
       expect(getByTestId('days-info-card')).toBeTruthy();
+      expect(getByTestId('days-split-recommendation')).toBeTruthy();
       expect(getByTestId('next-button').props.accessibilityState?.disabled).toBe(false);
     });
 
@@ -171,11 +174,11 @@ describe('OnboardingScreen (PF-165)', () => {
         ONBOARDING_PREFERENCES_KEY,
         expect.stringContaining('"experienceLevel":"beginner"')
       );
-      expect(mockNavigation.navigate).toHaveBeenCalledWith('SignUp');
+      expect(mockNavigation.replace).toHaveBeenCalledWith('SignUp');
     });
   });
 
-  it('handles Skip button properly by persisting completion and navigating to SignUp', async () => {
+  it('handles Skip button properly by persisting completion and replacing stack with SignUp', async () => {
     const { getByTestId } = await render(
       <OnboardingScreen navigation={mockNavigation} />
     );
@@ -192,7 +195,7 @@ describe('OnboardingScreen (PF-165)', () => {
         ONBOARDING_PREFERENCES_KEY,
         expect.stringContaining('"goal":null')
       );
-      expect(mockNavigation.navigate).toHaveBeenCalledWith('SignUp');
+      expect(mockNavigation.replace).toHaveBeenCalledWith('SignUp');
     });
   });
 });

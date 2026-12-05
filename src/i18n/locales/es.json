@@ -68,7 +68,9 @@
     "forgotPasswordSuccessTitle": "Correo enviado",
     "forgotPasswordSuccessMessage": "Si existe una cuenta asociada, recibirás instrucciones para restablecer tu contraseña.",
     "orSignUpWith": "o regístrate con",
-    "continueWithGoogle": "Continuar con Google"
+    "continueWithGoogle": "Continuar con Google",
+    "startOnboardingTitle": "¿Nuevo en PressFit? Configura tu plan",
+    "startOnboardingSubtitle": "3 preguntas rápidas · menos de 1 min"
   },
   "navigation": {
     "semana": "Semana",
@@ -733,5 +735,20 @@
     "restoredBanner": "Conexión restablecida — Sincronizando cambios",
     "retry": "Reintentar",
     "retryConnection": "Reintentar conexión"
+  },
+  "onboarding": {
+    "daysEmptyHint": "Elige cuántos días quieres entrenar para sugerirte la mejor distribución semanal.",
+    "recommendedSplitLabel": "Split recomendado",
+    "estimatedSessionDuration": "Duración estimada",
+    "split2Name": "Full Body (2 días)",
+    "split2Desc": "Sesiones globales para estimular cada grupo muscular 2 veces por semana.",
+    "split3Name": "Full Body (3 días · Recomendado)",
+    "split3Desc": "Equilibrio óptimo entre frecuencia, recuperación y progresión constante.",
+    "split4Name": "Torso / Pierna (Upper / Lower)",
+    "split4Desc": "Alternancia de tren superior e inferior para mayor volumen y fuerza.",
+    "split5Name": "Push · Pull · Legs + Torso/Pierna",
+    "split5Desc": "Mayor énfasis por grupo muscular sin sacrificar días de descanso.",
+    "split6Name": "Push · Pull · Legs (x2)",
+    "split6Desc": "Frecuencia 2 por grupo muscular orientada a hipertrofia avanzada."
   }
 }

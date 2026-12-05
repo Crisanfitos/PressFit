@@ -90,6 +90,58 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }) => {
         }
     };
 
+    const getSplitRecommendation = (days: number) => {
+        switch (days) {
+            case 2:
+                return {
+                    splitName: t('onboarding.split2Name', 'Full Body (2 días)'),
+                    description: t(
+                        'onboarding.split2Desc',
+                        'Sesiones globales para estimular cada grupo muscular 2 veces por semana.'
+                    ),
+                    sessionDuration: '45-55 min',
+                };
+            case 3:
+                return {
+                    splitName: t('onboarding.split3Name', 'Full Body (3 días · Recomendado)'),
+                    description: t(
+                        'onboarding.split3Desc',
+                        'Equilibrio óptimo entre frecuencia, recuperación y progresión constante.'
+                    ),
+                    sessionDuration: '50-60 min',
+                };
+            case 4:
+                return {
+                    splitName: t('onboarding.split4Name', 'Torso / Pierna (Upper / Lower)'),
+                    description: t(
+                        'onboarding.split4Desc',
+                        'Alternancia de tren superior e inferior para mayor volumen y fuerza.'
+                    ),
+                    sessionDuration: '55-65 min',
+                };
+            case 5:
+                return {
+                    splitName: t('onboarding.split5Name', 'Push · Pull · Legs + Torso/Pierna'),
+                    description: t(
+                        'onboarding.split5Desc',
+                        'Mayor énfasis por grupo muscular sin sacrificar días de descanso.'
+                    ),
+                    sessionDuration: '55-65 min',
+                };
+            case 6:
+                return {
+                    splitName: t('onboarding.split6Name', 'Push · Pull · Legs (x2)'),
+                    description: t(
+                        'onboarding.split6Desc',
+                        'Frecuencia 2 por grupo muscular orientada a hipertrofia avanzada.'
+                    ),
+                    sessionDuration: '60-70 min',
+                };
+            default:
+                return null;
+        }
+    };
+
     const levelOptions: { id: ExperienceLevel; icon: keyof typeof MaterialIcons.glyphMap; label: string; description: string }[] = [
         {
             id: 'beginner',
@@ -131,7 +183,11 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }) => {
         }
 
         if (success) {
-            navigation.navigate('SignUp');
+            if (typeof navigation.replace === 'function') {
+                navigation.replace('SignUp');
+            } else {
+                navigation.navigate('SignUp');
+            }
         }
     };
 
@@ -312,6 +368,53 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }) => {
             color: colors.primary,
             fontWeight: '600',
         },
+        splitRecommendationBox: {
+            marginTop: 14,
+            paddingTop: 14,
+            borderTopWidth: 1,
+            borderTopColor: colors.border,
+            width: '100%',
+            alignItems: 'center',
+            gap: 6,
+        },
+        splitBadge: {
+            paddingHorizontal: 10,
+            paddingVertical: 4,
+            borderRadius: 999,
+            backgroundColor: colors.surfaceContainerHigh || colors.background,
+            borderWidth: 1,
+            borderColor: colors.border,
+        },
+        splitBadgeText: {
+            fontSize: 11,
+            fontWeight: '700',
+            textTransform: 'uppercase',
+            color: colors.primary,
+            letterSpacing: 0.5,
+        },
+        splitNameText: {
+            fontSize: 16,
+            fontWeight: '700',
+            color: colors.text,
+            textAlign: 'center',
+        },
+        splitDescriptionText: {
+            fontSize: 13,
+            color: colors.textSecondary,
+            textAlign: 'center',
+            lineHeight: 19,
+        },
+        splitDurationRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 6,
+            marginTop: 4,
+        },
+        splitDurationText: {
+            fontSize: 12,
+            fontWeight: '600',
+            color: colors.textSecondary,
+        },
         footer: {
             flexDirection: 'row',
             alignItems: 'center',
@@ -459,12 +562,44 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }) => {
                         })}
                     </View>
 
-                    {selectedDays && (
-                        <View style={styles.daysInfoCard} testID="days-info-card">
-                            <Text style={styles.daysInfoTitle}>
-                                {selectedDays} {t('onboarding.daysPerWeek', 'días por semana')}
+                    {selectedDays ? (
+                        (() => {
+                            const recommendation = getSplitRecommendation(selectedDays);
+                            return (
+                                <View style={styles.daysInfoCard} testID="days-info-card">
+                                    <Text style={styles.daysInfoTitle}>
+                                        {selectedDays} {t('onboarding.daysPerWeek', 'días por semana')}
+                                    </Text>
+                                    <Text style={styles.daysInfoSubtitle}>{getDaysSubtitle(selectedDays)}</Text>
+                                    {recommendation && (
+                                        <View style={styles.splitRecommendationBox} testID="days-split-recommendation">
+                                            <View style={styles.splitBadge}>
+                                                <Text style={styles.splitBadgeText}>
+                                                    {t('onboarding.recommendedSplitLabel', 'Split recomendado')}
+                                                </Text>
+                                            </View>
+                                            <Text style={styles.splitNameText}>{recommendation.splitName}</Text>
+                                            <Text style={styles.splitDescriptionText}>{recommendation.description}</Text>
+                                            <View style={styles.splitDurationRow}>
+                                                <MaterialIcons name="schedule" size={14} color={colors.primary} />
+                                                <Text style={styles.splitDurationText}>
+                                                    {t('onboarding.estimatedSessionDuration', 'Duración estimada')}: {recommendation.sessionDuration}
+                                                </Text>
+                                            </View>
+                                        </View>
+                                    )}
+                                </View>
+                            );
+                        })()
+                    ) : (
+                        <View style={styles.daysInfoCard} testID="days-empty-hint-card">
+                            <MaterialIcons name="calendar-today" size={24} color={colors.primary} style={{ marginBottom: 8 }} />
+                            <Text style={styles.splitNameText}>
+                                {t('onboarding.recommendedSplitLabel', 'Split recomendado')}
                             </Text>
-                            <Text style={styles.daysInfoSubtitle}>{getDaysSubtitle(selectedDays)}</Text>
+                            <Text style={styles.splitDescriptionText}>
+                                {t('onboarding.daysEmptyHint', 'Elige cuántos días quieres entrenar para sugerirte la mejor distribución semanal.')}
+                            </Text>
                         </View>
                     )}
                 </ScrollView>
