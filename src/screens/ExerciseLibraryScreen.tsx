@@ -86,7 +86,12 @@ const ExerciseLibraryScreen: React.FC<ExerciseLibraryScreenProps> = ({ navigatio
     const [videoModalVisible, setVideoModalVisible] = useState(false);
     const [createModalVisible, setCreateModalVisible] = useState(false);
     const [currentVideoId, setCurrentVideoId] = useState<string | null>(null);
-    const [showFilters, setShowFilters] = useState(true);
+    const [showFilters, setShowFilters] = useState(false);
+
+    const activeFilterCount = useMemo(
+        () => Object.values(filters || {}).filter(Boolean).length,
+        [filters]
+    );
 
     const { flatListRef, showScrollTop, scrollTopOpacity, onViewableItemsChanged, viewabilityConfig, handleScrollToTop } = useScrollToTop();
 
@@ -170,6 +175,8 @@ const ExerciseLibraryScreen: React.FC<ExerciseLibraryScreenProps> = ({ navigatio
                 showFilterButton={true}
                 onToggleFilter={() => setShowFilters((prev) => !prev)}
                 hasActiveFilters={hasActiveFilters}
+                activeFilterCount={activeFilterCount}
+                filtersExpanded={showFilters}
             />
 
             {!isSearchFocused && searchQuery.length === 0 && (
@@ -183,6 +190,7 @@ const ExerciseLibraryScreen: React.FC<ExerciseLibraryScreenProps> = ({ navigatio
                     clearFilter={clearFilter}
                     clearAllFilters={clearAllFilters}
                     colors={colors}
+                    alwaysVisibleRowKeys={['primaryMuscle']}
                 />
             )}
 

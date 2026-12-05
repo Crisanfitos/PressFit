@@ -1,7 +1,8 @@
 import React from 'react';
-import { View, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
+import { View, Text, TextInput, TouchableOpacity, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { ThemeColors } from '../../types/theme';
+import { getContrastOnPrimary } from '../../theme/colors';
 
 export interface ExerciseSearchBarProps {
     searchQuery: string;
@@ -14,6 +15,8 @@ export interface ExerciseSearchBarProps {
     onToggleFilter?: () => void;
     showFilterButton?: boolean;
     hasActiveFilters?: boolean;
+    activeFilterCount?: number;
+    filtersExpanded?: boolean;
     testID?: string;
     clearButtonTestID?: string;
 }
@@ -29,6 +32,8 @@ export const ExerciseSearchBar: React.FC<ExerciseSearchBarProps> = ({
     onToggleFilter,
     showFilterButton = false,
     hasActiveFilters = false,
+    activeFilterCount = 0,
+    filtersExpanded = false,
     testID = 'exercise-search-input',
     clearButtonTestID = 'exercise-search-clear-button',
 }) => {
@@ -77,7 +82,10 @@ export const ExerciseSearchBar: React.FC<ExerciseSearchBarProps> = ({
                     style={[
                         styles.tuneButton,
                         {
-                            backgroundColor: hasActiveFilters ? `${colors.primary}20` : `${colors.border}40`,
+                            backgroundColor:
+                                hasActiveFilters || filtersExpanded ? `${colors.primary}20` : `${colors.border}40`,
+                            borderColor: filtersExpanded ? colors.primary : 'transparent',
+                            borderWidth: 1,
                         },
                     ]}
                     testID="exercise-search-tune-button"
@@ -91,8 +99,18 @@ export const ExerciseSearchBar: React.FC<ExerciseSearchBarProps> = ({
                     <MaterialIcons
                         name="tune"
                         size={18}
-                        color={hasActiveFilters ? colors.primary : colors.textSecondary}
+                        color={hasActiveFilters || filtersExpanded ? colors.primary : colors.textSecondary}
                     />
+                    {activeFilterCount > 0 && (
+                        <View
+                            testID="filter-active-count-badge"
+                            style={[styles.filterBadge, { backgroundColor: colors.primary }]}
+                        >
+                            <Text style={[styles.filterBadgeText, { color: getContrastOnPrimary(colors) }]}>
+                                {activeFilterCount}
+                            </Text>
+                        </View>
+                    )}
                 </TouchableOpacity>
             )}
         </View>
@@ -135,6 +153,20 @@ const styles = StyleSheet.create({
         borderRadius: 8,
         alignItems: 'center',
         justifyContent: 'center',
+        flexDirection: 'row',
+        gap: 4,
+    },
+    filterBadge: {
+        minWidth: 16,
+        height: 16,
+        borderRadius: 8,
+        paddingHorizontal: 4,
+        alignItems: 'center',
+        justifyContent: 'center',
+    },
+    filterBadgeText: {
+        fontSize: 10,
+        fontWeight: '700',
     },
 });
 

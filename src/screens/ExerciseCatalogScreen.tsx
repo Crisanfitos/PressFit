@@ -14,6 +14,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
+import { getContrastOnPrimary } from '../theme/colors';
 import { useExerciseController, FilterKey, Exercise } from '../controllers/useExerciseController';
 import { CreateCustomExerciseModal } from '../components/CreateCustomExerciseModal';
 import {
@@ -95,7 +96,13 @@ const ExerciseCatalogScreen: React.FC<ExerciseCatalogScreenProps> = ({ navigatio
   const [editingExercise, setEditingExercise] = useState<Exercise | null>(null);
   const [deleteDialogExercise, setDeleteDialogExercise] = useState<Exercise | null>(null);
   const [currentVideoId, setCurrentVideoId] = useState<string | null>(null);
-  const [showFilters, setShowFilters] = useState(true);
+  const [showFilters, setShowFilters] = useState(false);
+
+  const activeFilterCount = useMemo(
+    () => Object.values(filters || {}).filter(Boolean).length,
+    [filters]
+  );
+  const onPrimaryColor = getContrastOnPrimary(colors);
 
   const SCROLL_TOP_THRESHOLD = 6;
   const flatListRef = useRef<FlashListRef<Exercise>>(null);
@@ -216,8 +223,19 @@ const ExerciseCatalogScreen: React.FC<ExerciseCatalogScreenProps> = ({ navigatio
         },
         searchInput: { flex: 1, color: colors.text, fontSize: 16 },
         listContent: { paddingHorizontal: 16, paddingBottom: 24, paddingTop: 8 },
-        emptyStateContainer: { alignItems: 'center', justifyContent: 'center', paddingTop: 60, opacity: 0.7 },
+        emptyStateContainer: { alignItems: 'center', justifyContent: 'center', paddingTop: 60, paddingHorizontal: 24, opacity: 0.9 },
         emptyStateText: { color: colors.textSecondary, fontSize: 16, marginTop: 16, textAlign: 'center' },
+        emptyClearBtn: {
+          marginTop: 16,
+          paddingVertical: 10,
+          paddingHorizontal: 18,
+          borderRadius: 12,
+          backgroundColor: colors.primary,
+          flexDirection: 'row',
+          alignItems: 'center',
+          gap: 6,
+        },
+        emptyClearBtnText: { color: onPrimaryColor, fontSize: 14, fontWeight: '700' },
         modalOverlay: { flex: 1, backgroundColor: 'rgba(0,0,0,0.9)', justifyContent: 'center', alignItems: 'center' },
         closeModalButton: { position: 'absolute', top: 40, right: 20, padding: 10, zIndex: 10 },
       }),
@@ -260,6 +278,8 @@ const ExerciseCatalogScreen: React.FC<ExerciseCatalogScreenProps> = ({ navigatio
         showFilterButton={true}
         onToggleFilter={() => setShowFilters((prev) => !prev)}
         hasActiveFilters={hasActiveFilters}
+        activeFilterCount={activeFilterCount}
+        filtersExpanded={showFilters}
         testID="exercise-catalog-search-input"
         clearButtonTestID="exercise-catalog-clear-search-button"
       />
@@ -341,10 +361,10 @@ const ExerciseCatalogScreen: React.FC<ExerciseCatalogScreenProps> = ({ navigatio
             style={{
               fontSize: 13,
               fontWeight: '700',
-              color: catalogTab === 'community' ? (colors.textOnPrimary || '#fff') : colors.textSecondary,
+              color: catalogTab === 'community' ? onPrimaryColor : colors.textSecondary,
             }}
           >
-            {t('exerciseCatalog.tabs.community', 'Mis Ejercicios / Comunidad')}
+            {t('exerciseCatalog.tabs.community', 'Comunidad')}
           </Text>
         </TouchableOpacity>
       </View>
@@ -369,6 +389,7 @@ const ExerciseCatalogScreen: React.FC<ExerciseCatalogScreenProps> = ({ navigatio
           clearFilter={clearFilter}
           clearAllFilters={clearAllFilters}
           colors={colors}
+          alwaysVisibleRowKeys={['primaryMuscle']}
         />
       )}
 
@@ -394,6 +415,21 @@ const ExerciseCatalogScreen: React.FC<ExerciseCatalogScreenProps> = ({ navigatio
                     ? t('exerciseCatalog.noExercisesFound', 'No se encontraron ejercicios con los filtros actuales')
                     : t('exerciseCatalog.useFiltersPrompt', 'Usa los filtros o el buscador para encontrar ejercicios')}
                 </Text>
+                {(hasActiveFilters || searchQuery.length > 0) && (
+                  <TouchableOpacity
+                    testID="clear-catalog-filters-btn"
+                    style={screenStyles.emptyClearBtn}
+                    onPress={() => {
+                      clearAllFilters();
+                      setSearchQuery('');
+                    }}
+                  >
+                    <MaterialIcons name="refresh" size={16} color={onPrimaryColor} />
+                    <Text style={screenStyles.emptyClearBtnText}>
+                      {t('exerciseCatalog.clearFilters', 'Limpiar Filtros')}
+                    </Text>
+                  </TouchableOpacity>
+                )}
               </View>
             ) : null
           }

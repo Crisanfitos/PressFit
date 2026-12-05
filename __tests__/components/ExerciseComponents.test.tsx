@@ -115,6 +115,26 @@ describe('Exercise Sub-components (PF-267)', () => {
             fireEvent.press(tuneBtn);
             expect(mockToggle).toHaveBeenCalledTimes(1);
         });
+
+        it('shows active filter count badge when activeFilterCount > 0 (PF-465)', async () => {
+            const { getByTestId, getByText } = await render(
+                <ExerciseSearchBar
+                    searchQuery=""
+                    setSearchQuery={jest.fn()}
+                    isSearchFocused={false}
+                    setIsSearchFocused={jest.fn()}
+                    onClearSearch={jest.fn()}
+                    colors={mockColors}
+                    showFilterButton={true}
+                    onToggleFilter={jest.fn()}
+                    hasActiveFilters={true}
+                    activeFilterCount={3}
+                />
+            );
+
+            expect(getByTestId('filter-active-count-badge')).toBeTruthy();
+            expect(getByText('3')).toBeTruthy();
+        });
     });
 
     describe('ExerciseFilterSection', () => {
@@ -147,6 +167,47 @@ describe('Exercise Sub-components (PF-267)', () => {
             const optionBtn = getByText('Pecho');
             fireEvent.press(optionBtn);
             expect(mockSetFilter).toHaveBeenCalledWith('primaryMuscle', 'Pecho');
+        });
+
+        it('keeps alwaysVisibleRowKeys mounted when showFilters is false and localizes difficulty keys (PF-465)', async () => {
+            const filterRows = [
+                { key: 'primaryMuscle' as any, label: 'Músculo Principal', options: ['Pecho'] },
+                { key: 'difficulty' as any, label: 'Dificultad', options: ['Beginner'] },
+            ];
+
+            const { getByText, queryByText, rerender } = await render(
+                <ExerciseFilterSection
+                    showFilters={false}
+                    alwaysVisibleRowKeys={['primaryMuscle']}
+                    hasActiveFilters={false}
+                    filterRows={filterRows}
+                    filters={{}}
+                    setFilter={jest.fn()}
+                    clearFilter={jest.fn()}
+                    clearAllFilters={jest.fn()}
+                    colors={mockColors}
+                />
+            );
+
+            expect(getByText('Músculo Principal')).toBeTruthy();
+            expect(queryByText('Dificultad')).toBeNull();
+
+            await rerender(
+                <ExerciseFilterSection
+                    showFilters={true}
+                    alwaysVisibleRowKeys={['primaryMuscle']}
+                    hasActiveFilters={false}
+                    filterRows={filterRows}
+                    filters={{}}
+                    setFilter={jest.fn()}
+                    clearFilter={jest.fn()}
+                    clearAllFilters={jest.fn()}
+                    colors={mockColors}
+                />
+            );
+
+            expect(getByText('Dificultad')).toBeTruthy();
+            expect(getByText('Principiante')).toBeTruthy();
         });
     });
 

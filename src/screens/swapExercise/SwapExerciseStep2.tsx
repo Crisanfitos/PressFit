@@ -101,7 +101,17 @@ export const SwapExerciseStep2: React.FC<SwapExerciseStep2Props> = ({
                     </Text>
                     <View style={[styles.compareDivider, { backgroundColor: colors.border }]} />
                     <Text style={[styles.compareCardInfo, { color: colors.textSecondary }]}>
-                        {t('swapExercise.difficultyLabel', 'Dificultad:')} {selectedCandidate?.dificultad || 'Normal'}
+                        {t('swapExercise.difficultyLabel', 'Dificultad:')}{' '}
+                        {selectedCandidate?.dificultad
+                            ? t(
+                                `exerciseCatalog.difficulties.${selectedCandidate.dificultad
+                                    .toLowerCase()
+                                    .normalize('NFD')
+                                    .replace(/[\u0300-\u036f]/g, '')
+                                    .replace(/\s+/g, '_')}`,
+                                selectedCandidate.dificultad
+                            )
+                            : t('exerciseCatalog.difficulties.normal', 'Normal')}
                     </Text>
                 </View>
             </View>

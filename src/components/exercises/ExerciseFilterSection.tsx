@@ -3,6 +3,7 @@ import { View, Text, TouchableOpacity, ScrollView, StyleSheet } from 'react-nati
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { ThemeColors } from '../../types/theme';
+import { getContrastOnPrimary } from '../../theme/colors';
 import { FilterKey, FilterState } from '../../controllers/useExerciseController';
 
 export interface FilterRowData {
@@ -21,6 +22,7 @@ export interface ExerciseFilterSectionProps {
     clearFilter: (key: FilterKey) => void;
     clearAllFilters: () => void;
     colors: ThemeColors;
+    alwaysVisibleRowKeys?: FilterKey[];
 }
 
 export const ExerciseFilterSection: React.FC<ExerciseFilterSectionProps> = ({
@@ -32,10 +34,16 @@ export const ExerciseFilterSection: React.FC<ExerciseFilterSectionProps> = ({
     clearFilter,
     clearAllFilters,
     colors,
+    alwaysVisibleRowKeys = [],
 }) => {
     const { t } = useTranslation();
+    const onPrimaryColor = getContrastOnPrimary(colors);
 
-    if (!showFilters) return null;
+    const visibleRows = showFilters
+        ? filterRows
+        : filterRows.filter((row) => alwaysVisibleRowKeys.includes(row.key));
+
+    if (visibleRows.length === 0) return null;
 
     const getOptionLabel = (filterKey: FilterKey, opt: string): string => {
         const cleanKey = opt.toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/\s+/g, '_');
@@ -53,7 +61,7 @@ export const ExerciseFilterSection: React.FC<ExerciseFilterSectionProps> = ({
 
     return (
         <View style={styles.container}>
-            {filterRows.map(({ key, label, options }) => {
+            {visibleRows.map(({ key, label, options }) => {
                 if (options.length === 0) return null;
                 const activeValue = filters[key];
                 return (
@@ -92,7 +100,7 @@ export const ExerciseFilterSection: React.FC<ExerciseFilterSectionProps> = ({
                                     style={[
                                         styles.categoryText,
                                         {
-                                            color: !activeValue ? (colors.textOnPrimary || '#ffffff') : colors.textSecondary,
+                                            color: !activeValue ? onPrimaryColor : colors.textSecondary,
                                             fontWeight: !activeValue ? '700' : '500',
                                         },
                                     ]}
@@ -119,7 +127,7 @@ export const ExerciseFilterSection: React.FC<ExerciseFilterSectionProps> = ({
                                             style={[
                                                 styles.categoryText,
                                                 {
-                                                    color: isSelected ? (colors.textOnPrimary || '#ffffff') : colors.textSecondary,
+                                                    color: isSelected ? onPrimaryColor : colors.textSecondary,
                                                     fontWeight: isSelected ? '700' : '500',
                                                 },
                                             ]}
