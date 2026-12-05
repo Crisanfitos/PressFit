@@ -8,7 +8,6 @@ import {
     StyleSheet,
     Dimensions,
     ActivityIndicator,
-    Linking,
     Modal,
 } from 'react-native';
 import {
@@ -27,6 +26,8 @@ import { LogService } from '../services/LogService';
 const { width } = Dimensions.get('window');
 
 import { extractYouTubeVideoId } from '../utils/youtubeUtils';
+import { normalizeMuscleList } from '../utils/exerciseMuscleUtils';
+import { ExerciseVideoModal } from '../components/exercises/ExerciseVideoModal';
 import { CreateCustomExerciseModal } from '../components/CreateCustomExerciseModal';
 import { PersonalNoteButton } from '../components/PersonalNoteButton';
 
@@ -46,6 +47,7 @@ const ExerciseDetailScreen: React.FC<ExerciseDetailScreenProps> = ({ route, navi
     const userId = authContext?.user?.id;
     const [currentSlide, setCurrentSlide] = useState(0);
     const [editModalVisible, setEditModalVisible] = useState(false);
+    const [videoModalVisible, setVideoModalVisible] = useState(false);
     const [deleteModalVisible, setDeleteModalVisible] = useState(false);
     const [deleting, setDeleting] = useState(false);
     const [personalRecord, setPersonalRecord] = useState<any>(null);
@@ -257,15 +259,15 @@ const ExerciseDetailScreen: React.FC<ExerciseDetailScreenProps> = ({ route, navi
     }
 
     const exerciseName = exercise.titulo || t('workout.exercise', 'Ejercicio');
-    const primaryMuscles = exercise.musculos_primarios || 'N/A';
-    const secondaryMuscles = exercise.musculos_secundarios || '';
+    const primaryMuscleList = normalizeMuscleList(exercise.musculos_primarios);
+    const secondaryMuscleList = normalizeMuscleList(exercise.musculos_secundarios);
     const instructions = exercise.descripcion || exercise.description || t('exerciseDetail.noInstructions', 'No hay instrucciones disponibles.');
     const videoId = extractYouTubeVideoId(exercise.video_url || exercise.url_video);
     const imageUrl = exercise.url_foto || exercise.url_imagen;
 
-    const openYouTube = () => {
+    const openVideoModal = () => {
         if (videoId) {
-            Linking.openURL(`https://www.youtube.com/watch?v=${videoId}`);
+            setVideoModalVisible(true);
         }
     };
 
@@ -346,7 +348,8 @@ const ExerciseDetailScreen: React.FC<ExerciseDetailScreenProps> = ({ route, navi
                             {videoId ? (
                                 <TouchableOpacity
                                     style={{ width: '100%', height: '100%', alignItems: 'center', justifyContent: 'center' }}
-                                    onPress={openYouTube}
+                                    onPress={openVideoModal}
+                                    testID="exercise-detail-video-slide"
                                 >
                                     <Image
                                         source={{ uri: `https://img.youtube.com/vi/${videoId}/hqdefault.jpg` }}
@@ -387,15 +390,25 @@ const ExerciseDetailScreen: React.FC<ExerciseDetailScreenProps> = ({ route, navi
                 <View style={styles.infoSection}>
                     <Text style={styles.sectionTitle}>{t('exerciseDetail.involvedMuscles', 'Músculos Involucrados')}</Text>
                     <View style={{ flexDirection: 'row', flexWrap: 'wrap', gap: 8, marginTop: 8 }}>
-                        <View style={styles.muscleTag}>
-                            <MaterialIcons name="fitness-center" size={16} color={colors.primary} style={{ marginRight: 6 }} />
-                            <Text style={styles.muscleTagText}>{primaryMuscles}</Text>
-                        </View>
-                        {secondaryMuscles && (
-                            <View style={[styles.muscleTag, { backgroundColor: colors.inputBackground, borderWidth: 0 }]}>
-                                <Text style={[styles.muscleTagText, { color: colors.textSecondary }]}>{secondaryMuscles}</Text>
+                        {(primaryMuscleList.length > 0 ? primaryMuscleList : ['N/A']).map((muscle, idx) => (
+                            <View
+                                key={`primary-${muscle}-${idx}`}
+                                style={styles.muscleTag}
+                                testID={`primary-muscle-chip-${idx}`}
+                            >
+                                <MaterialIcons name="fitness-center" size={16} color={colors.primary} style={{ marginRight: 6 }} />
+                                <Text style={styles.muscleTagText}>{muscle}</Text>
                             </View>
-                        )}
+                        ))}
+                        {secondaryMuscleList.map((muscle, idx) => (
+                            <View
+                                key={`secondary-${muscle}-${idx}`}
+                                style={[styles.muscleTag, { backgroundColor: colors.inputBackground, borderWidth: 0 }]}
+                                testID={`secondary-muscle-chip-${idx}`}
+                            >
+                                <Text style={[styles.muscleTagText, { color: colors.textSecondary }]}>{muscle}</Text>
+                            </View>
+                        ))}
                     </View>
                 </View>
 
@@ -411,9 +424,13 @@ const ExerciseDetailScreen: React.FC<ExerciseDetailScreenProps> = ({ route, navi
                     <Text style={styles.description}>{instructions}</Text>
                 </View>
 
-                {/* YouTube Button */}
+                {/* Inline Video Trigger Button */}
                 {videoId && (
-                    <TouchableOpacity style={styles.youtubeButton} onPress={openYouTube}>
+                    <TouchableOpacity
+                        style={styles.youtubeButton}
+                        onPress={openVideoModal}
+                        testID="watch-video-button"
+                    >
                         <MaterialIcons name="play-arrow" size={24} color="#FFF" />
                         <Text style={styles.youtubeButtonText}>{t('exerciseDetail.viewVideoOnYouTube', 'Ver Video en YouTube')}</Text>
                     </TouchableOpacity>
@@ -525,6 +542,12 @@ const ExerciseDetailScreen: React.FC<ExerciseDetailScreenProps> = ({ route, navi
                     setEditModalVisible(false);
                     refetch();
                 }}
+            />
+
+            <ExerciseVideoModal
+                visible={videoModalVisible}
+                videoId={videoId}
+                onClose={() => setVideoModalVisible(false)}
             />
 
             {/* Modal de confirmación de borrado */}

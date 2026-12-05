@@ -75,6 +75,18 @@ jest.mock('react-native-view-shot', () => ({
     releaseCapture: jest.fn(),
 }));
 
+// Mock react-native-youtube-iframe (PF-466)
+jest.mock('react-native-youtube-iframe', () => {
+    const mockReact = require('react');
+    const { View: mockView } = require('react-native');
+    return function MockYoutubeIframe(props: any) {
+        return mockReact.createElement(mockView, {
+            testID: props.testID || 'youtube-iframe-mock',
+            accessibilityLabel: props.videoId || '',
+        });
+    };
+});
+
 // Reset i18n language to Spanish before each test to guarantee deterministic UI text across environments
 beforeEach(() => {
     if (i18n.language !== 'es') {

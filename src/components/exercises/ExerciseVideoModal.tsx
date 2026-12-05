@@ -1,6 +1,16 @@
 import React from 'react';
-import { View, Text, TouchableOpacity, Modal, StyleSheet } from 'react-native';
+import {
+    Modal,
+    View,
+    Text,
+    TouchableOpacity,
+    StyleSheet,
+    Dimensions,
+    Linking,
+} from 'react-native';
+import YoutubePlayer from 'react-native-youtube-iframe';
 import { MaterialIcons } from '@expo/vector-icons';
+import { extractYouTubeVideoId } from '../../utils/youtubeUtils';
 
 export interface ExerciseVideoModalProps {
     visible: boolean;
@@ -8,32 +18,69 @@ export interface ExerciseVideoModalProps {
     onClose: () => void;
 }
 
+const { width } = Dimensions.get('window');
+const PLAYER_WIDTH = Math.min(width - 32, 480);
+const PLAYER_HEIGHT = Math.round((PLAYER_WIDTH * 9) / 16);
+
 export const ExerciseVideoModal: React.FC<ExerciseVideoModalProps> = ({
     visible,
     videoId,
     onClose,
 }) => {
+    const resolvedVideoId = extractYouTubeVideoId(videoId) || videoId;
+
+    const handleOpenExternal = () => {
+        if (resolvedVideoId) {
+            Linking.openURL(`https://www.youtube.com/watch?v=${resolvedVideoId}`);
+        }
+        onClose();
+    };
+
     return (
-        <Modal visible={visible} transparent animationType="fade" onRequestClose={onClose}>
+        <Modal
+            visible={visible}
+            transparent={true}
+            animationType="fade"
+            onRequestClose={onClose}
+            testID="exercise-video-modal"
+        >
             <View style={styles.modalOverlay}>
                 <TouchableOpacity
                     style={styles.closeModalButton}
                     onPress={onClose}
-                    hitSlop={{ top: 20, bottom: 20, left: 20, right: 20 }}
+                    hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
+                    testID="exercise-video-modal-close"
                 >
                     <MaterialIcons name="close" size={30} color="#FFF" />
                 </TouchableOpacity>
+
                 <View style={styles.content}>
-                    {videoId && (
-                        <TouchableOpacity
-                            style={styles.youtubeButton}
-                            onPress={() => {
-                                onClose();
-                            }}
-                        >
-                            <MaterialIcons name="play-arrow" size={24} color="#FFF" />
-                            <Text style={styles.youtubeButtonText}>Ver en YouTube</Text>
-                        </TouchableOpacity>
+                    {resolvedVideoId && (
+                        <>
+                            <View
+                                style={[
+                                    styles.playerWrapper,
+                                    { width: PLAYER_WIDTH, height: PLAYER_HEIGHT },
+                                ]}
+                                testID="exercise-inline-youtube-player"
+                            >
+                                <YoutubePlayer
+                                    height={PLAYER_HEIGHT}
+                                    width={PLAYER_WIDTH}
+                                    play={visible}
+                                    videoId={resolvedVideoId}
+                                />
+                            </View>
+
+                            <TouchableOpacity
+                                style={styles.youtubeButton}
+                                onPress={handleOpenExternal}
+                                testID="exercise-video-open-youtube-button"
+                            >
+                                <MaterialIcons name="open-in-new" size={20} color="#FFF" />
+                                <Text style={styles.youtubeButtonText}>Ver en YouTube</Text>
+                            </TouchableOpacity>
+                        </>
                     )}
                 </View>
             </View>
@@ -57,19 +104,25 @@ const styles = StyleSheet.create({
     },
     content: {
         alignItems: 'center',
-        padding: 20,
+        padding: 16,
+        gap: 20,
+    },
+    playerWrapper: {
+        borderRadius: 14,
+        overflow: 'hidden',
+        backgroundColor: '#000',
     },
     youtubeButton: {
         backgroundColor: '#FF0000',
-        paddingVertical: 16,
-        paddingHorizontal: 32,
+        paddingVertical: 12,
+        paddingHorizontal: 24,
         borderRadius: 12,
         flexDirection: 'row',
         alignItems: 'center',
     },
     youtubeButtonText: {
         color: '#FFF',
-        fontSize: 16,
+        fontSize: 15,
         fontWeight: '600',
         marginLeft: 8,
     },

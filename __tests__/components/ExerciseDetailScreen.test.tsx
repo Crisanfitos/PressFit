@@ -56,7 +56,7 @@ describe('ExerciseDetailScreen Component (RNTL)', () => {
         expect(getByText('Press de Banca')).toBeTruthy();
     });
 
-    it('renders YouTube button and opens YouTube when exercise has video_url (PF-248)', async () => {
+    it('opens inline ExerciseVideoModal when pressing video button and supports secondary YouTube link (PF-466)', async () => {
         const { Linking } = require('react-native');
         jest.spyOn(Linking, 'openURL').mockImplementation(() => Promise.resolve());
 
@@ -70,16 +70,21 @@ describe('ExerciseDetailScreen Component (RNTL)', () => {
             loading: false,
         } as any);
 
-        const { getByText } = await render(
+        const { getByTestId, queryByTestId } = await render(
             <ExerciseDetailScreen navigation={mockNavigation} route={mockRoute} />
         );
 
-        const youtubeBtn = getByText('Ver Video en YouTube');
+        const youtubeBtn = getByTestId('watch-video-button');
         expect(youtubeBtn).toBeTruthy();
+        expect(queryByTestId('exercise-inline-youtube-player')).toBeNull();
 
         const { fireEvent } = require('@testing-library/react-native');
-        fireEvent.press(youtubeBtn);
+        await fireEvent.press(youtubeBtn);
 
+        expect(getByTestId('exercise-inline-youtube-player')).toBeTruthy();
+        expect(Linking.openURL).not.toHaveBeenCalled();
+
+        await fireEvent.press(getByTestId('exercise-video-open-youtube-button'));
         expect(Linking.openURL).toHaveBeenCalledWith('https://www.youtube.com/watch?v=dQw4w9WgXcQ');
     });
 
@@ -231,6 +236,44 @@ describe('ExerciseDetailScreen Component (RNTL)', () => {
         expect(getByTestId('sparkline-col-0')).toBeTruthy();
         expect(getByTestId('sparkline-col-1')).toBeTruthy();
         expect(getByTestId('sparkline-col-2')).toBeTruthy();
+    });
+
+    it('splits glued secondary muscles into separate chips and hides empty secondary arrays (PF-466)', async () => {
+        mockUseExerciseDetailController.mockReturnValue({
+            exercise: {
+                id: 'ex-glued-1',
+                titulo: 'Sentadilla Sumo',
+                musculos_primarios: 'Cuádriceps',
+                musculos_secundarios: 'AductoresGlúteos',
+            },
+            loading: false,
+            refetch: jest.fn(),
+        } as any);
+
+        const { getByText, getByTestId, queryByTestId, rerender } = await render(
+            <ExerciseDetailScreen navigation={mockNavigation} route={mockRoute} />
+        );
+
+        expect(getByTestId('primary-muscle-chip-0')).toBeTruthy();
+        expect(getByText('Cuádriceps')).toBeTruthy();
+        expect(getByTestId('secondary-muscle-chip-0')).toBeTruthy();
+        expect(getByTestId('secondary-muscle-chip-1')).toBeTruthy();
+        expect(getByText('Aductores')).toBeTruthy();
+        expect(getByText('Glúteos')).toBeTruthy();
+
+        mockUseExerciseDetailController.mockReturnValue({
+            exercise: {
+                id: 'ex-empty-sec',
+                titulo: 'Curl de Bíceps',
+                musculos_primarios: 'Bíceps',
+                musculos_secundarios: [],
+            },
+            loading: false,
+            refetch: jest.fn(),
+        } as any);
+
+        await rerender(<ExerciseDetailScreen navigation={mockNavigation} route={mockRoute} />);
+        expect(queryByTestId('secondary-muscle-chip-0')).toBeNull();
     });
 });
 
