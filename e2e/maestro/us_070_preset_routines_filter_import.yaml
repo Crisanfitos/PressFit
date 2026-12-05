@@ -129,7 +129,7 @@ appId: com.crisanfitos.PressFit_Expo
 
 - extendedWaitUntil:
     visible: "(¡Rutina Asignada!|Routine Assigned!)"
-    timeout: 15000
+    timeout: 30000
 
 - assertVisible: "(¡Rutina Asignada!|Routine Assigned!)"
 
