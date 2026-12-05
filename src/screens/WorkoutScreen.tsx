@@ -147,69 +147,93 @@ const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ navigation, route }) => {
     }, [previousWorkout]);
 
     const handleFinishWorkout = () => {
-        Alert.alert(t('workout.finishWorkout', 'Finalizar Entrenamiento'), t('workout.finishWorkoutConfirm', '¿Deseas finalizar este entrenamiento?'), [
-            { text: t('common.cancel', 'Cancelar'), style: 'cancel' },
-            {
-                text: t('common.finish', 'Finalizar'),
-                onPress: async () => {
-                    state.setSaving(true);
-                    const currentTimer = timer || 0;
-                    const durationMins = Math.max(1, Math.round(currentTimer / 60));
-                    const totalVolume = exercises.reduce((acc: number, ex: any) => {
-                        const setList = ex.series || ex.sets || [];
-                        return acc + setList.reduce((sAcc: number, s: any) => sAcc + ((s.peso || s.peso_utilizado || 0) * (s.repeticiones || 0)), 0);
-                    }, 0);
-                    const totalSetsCount = exercises.reduce((acc: number, ex: any) => acc + (ex.series || ex.sets || []).length, 0);
+        const executeFinish = async () => {
+            state.setSaving(true);
+            const currentTimer = timer || 0;
+            const durationMins = Math.max(1, Math.round(currentTimer / 60));
+            const totalVolume = exercises.reduce((acc: number, ex: any) => {
+                const setList = ex.series || ex.sets || [];
+                return acc + setList.reduce((sAcc: number, s: any) => sAcc + ((s.peso || s.peso_utilizado || 0) * (s.repeticiones || 0)), 0);
+            }, 0);
+            const totalSetsCount = exercises.reduce((acc: number, ex: any) => acc + (ex.series || ex.sets || []).length, 0);
 
-                    const brokenPrList = exercises.flatMap((ex: any) =>
-                        (ex.series || ex.sets || [])
-                            .filter((s: any) => Boolean(s.is_pr))
-                            .map((s: any) => ({
-                                exerciseTitle: ex.titulo || ex.nombre || '',
-                                metric: `${s.peso || s.peso_utilizado || 0} kg`,
-                                type: 'weight' as const,
-                            }))
-                    );
+            const brokenPrList = exercises.flatMap((ex: any) =>
+                (ex.series || ex.sets || [])
+                    .filter((s: any) => Boolean(s.is_pr))
+                    .map((s: any) => ({
+                        exerciseTitle: ex.titulo || ex.nombre || '',
+                        metric: `${s.peso || s.peso_utilizado || 0} kg`,
+                        type: 'weight' as const,
+                    }))
+            );
 
-                    const success = await finishWorkout();
-                    state.setSaving(false);
-                    if (success) {
-                        const prCount = brokenPrList.length;
-                        if (alertContext?.showToast) {
-                            alertContext.showToast({
-                                type: 'success',
-                                title: prCount > 0
-                                    ? `🔥 ${t('workout.completedWorkout', 'Entrenamiento Completado')} (${prCount} ${prCount === 1 ? 'PR' : 'PRs'})`
-                                    : t('workout.completedWorkout', 'Entrenamiento Completado'),
-                                message: prCount > 0
-                                    ? t('workout.workoutWithPRsSaved', '¡Felicidades por tus nuevos récords personales!')
-                                    : t('workout.workoutSavedSuccessfully', 'Entrenamiento guardado con éxito'),
-                                position: 'top',
-                                duration: 8000,
-                            });
-                        }
-                        const cardData: SocialCardData = {
-                            workoutName: dayName || workout?.nombre || workout?.descripcion || t('workout.completedWorkout', 'Entrenamiento Completado'),
-                            date: new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }),
-                            duration: durationMins,
-                            durationMinutes: durationMins,
-                            exerciseCount: exercises.length,
-                            totalSets: totalSetsCount,
-                            completedSets: totalSetsCount,
-                            totalVolume,
-                            totalVolumeKg: totalVolume,
-                            personalRecords: brokenPrList,
-                            prs: brokenPrList,
-                            userName: user?.user_metadata?.full_name || user?.email?.split('@')[0] || undefined,
-                        };
-                        setShareCardData(cardData);
-                        setShareModalVisible(true);
-                    } else {
-                        Alert.alert(t('common.error', 'Error'), t('workout.finishError', 'No se pudo finalizar el entrenamiento'));
-                    }
-                },
-            },
-        ]);
+            const success = await finishWorkout();
+            state.setSaving(false);
+            if (success) {
+                const prCount = brokenPrList.length;
+                if (alertContext?.showToast) {
+                    alertContext.showToast({
+                        type: 'success',
+                        title: prCount > 0
+                            ? `🔥 ${t('workout.completedWorkout', 'Entrenamiento Completado')} (${prCount} ${prCount === 1 ? 'PR' : 'PRs'})`
+                            : t('workout.completedWorkout', 'Entrenamiento Completado'),
+                        message: prCount > 0
+                            ? t('workout.workoutWithPRsSaved', '¡Felicidades por tus nuevos récords personales!')
+                            : t('workout.workoutSavedSuccessfully', 'Entrenamiento guardado con éxito'),
+                        position: 'top',
+                        duration: 8000,
+                    });
+                }
+                const cardData: SocialCardData = {
+                    workoutName: dayName || workout?.nombre || workout?.descripcion || t('workout.completedWorkout', 'Entrenamiento Completado'),
+                    date: new Date().toLocaleDateString('es-ES', { day: 'numeric', month: 'short', year: 'numeric' }),
+                    duration: durationMins,
+                    durationMinutes: durationMins,
+                    exerciseCount: exercises.length,
+                    totalSets: totalSetsCount,
+                    completedSets: totalSetsCount,
+                    totalVolume,
+                    totalVolumeKg: totalVolume,
+                    personalRecords: brokenPrList,
+                    prs: brokenPrList,
+                    userName: user?.user_metadata?.full_name || user?.email?.split('@')[0] || undefined,
+                };
+                setShareCardData(cardData);
+                setShareModalVisible(true);
+            } else {
+                const errorTitle = t('common.error', 'Error');
+                const errorMessage = t('workout.finishError', 'No se pudo finalizar el entrenamiento');
+                if (alertContext?.showAlert) {
+                    alertContext.showAlert({
+                        type: 'error',
+                        title: errorTitle,
+                        message: errorMessage,
+                        buttons: [{ text: t('common.ok', 'OK'), testID: 'alert-ok-button' }],
+                    });
+                } else {
+                    Alert.alert(errorTitle, errorMessage);
+                }
+            }
+        };
+
+        const title = t('workout.finishWorkout', 'Finalizar Entrenamiento');
+        const message = t('workout.finishWorkoutConfirm', '¿Deseas finalizar este entrenamiento?');
+        const buttons = [
+            { text: t('common.cancel', 'Cancelar'), style: 'cancel' as const, testID: 'alert-cancel-button' },
+            { text: t('common.finish', 'Finalizar'), style: 'default' as const, testID: 'alert-confirm-button', onPress: executeFinish },
+        ];
+
+        if (alertContext?.showAlert) {
+            alertContext.showAlert({
+                type: 'confirm',
+                title,
+                message,
+                buttons,
+            });
+            return;
+        }
+
+        Alert.alert(title, message, buttons);
     };
 
     const isInputEditable = mode === 'ACTIVE' || navMode === 'edit';

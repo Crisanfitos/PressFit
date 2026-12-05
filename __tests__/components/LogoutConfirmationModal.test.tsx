@@ -15,6 +15,8 @@ describe('LogoutConfirmationModal Component (RNTL)', () => {
 
         expect(getByText('Cerrar Sesión')).toBeTruthy();
         expect(getByText('¿Estás seguro de que deseas cerrar sesión en tu cuenta?')).toBeTruthy();
+        expect(getByText('Cancelar')).toBeTruthy();
+        expect(getByText('Salir')).toBeTruthy();
     });
 
     it('triggers onClose when close icon/button is pressed', async () => {

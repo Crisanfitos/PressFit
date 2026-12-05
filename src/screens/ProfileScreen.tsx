@@ -251,8 +251,19 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
         viewProgressButton: { width: '100%', alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, padding: 14, flexDirection: 'row', gap: 8 },
         viewProgressButtonText: { fontWeight: 'bold', color: colors.primary },
         logoutSection: { marginTop: 16, marginBottom: 24 },
-        logoutButton: { width: '100%', alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: '#fef2f2', borderWidth: 1, borderColor: '#ef4444', padding: 16, flexDirection: 'row', gap: 8 },
-        logoutButtonText: { fontWeight: 'bold', color: '#ef4444' },
+        logoutButton: {
+            width: '100%',
+            alignItems: 'center',
+            justifyContent: 'center',
+            borderRadius: 12,
+            backgroundColor: colors.statusErrorBg || colors.errorContainer || 'rgba(239, 68, 68, 0.12)',
+            borderWidth: 1,
+            borderColor: colors.error || colors.statusError || '#ef4444',
+            padding: 16,
+            flexDirection: 'row',
+            gap: 8,
+        },
+        logoutButtonText: { fontWeight: 'bold', color: colors.error || colors.statusError || '#ef4444' },
         noPhotosText: { color: colors.textSecondary, fontSize: 14, textAlign: 'center', paddingVertical: 20, flex: 1 },
     }), [colors]);
 
@@ -432,7 +443,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                             onPress={() => setShowLogoutModal(true)}
                             testID="logout-button"
                         >
-                            <MaterialIcons name="logout" size={24} color="#ef4444" />
+                            <MaterialIcons name="logout" size={24} color={colors.error || colors.statusError || '#ef4444'} />
                             <Text style={styles.logoutButtonText}>{t('auth.logout')}</Text>
                         </TouchableOpacity>
                     </View>
@@ -508,12 +519,23 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                     <View style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 24, borderWidth: 1, borderColor: colors.border, maxWidth: 350, alignSelf: 'center', width: '100%' }}>
                         <View style={{
                             width: 56, height: 56, borderRadius: 28, alignSelf: 'center', justifyContent: 'center', alignItems: 'center', marginBottom: 16,
-                            backgroundColor: customAlert.type === 'success' ? '#dcfce7' : customAlert.type === 'error' ? '#fee2e2' : '#fef3c7'
+                            backgroundColor:
+                                customAlert.type === 'success'
+                                    ? (colors.statusSuccessBg || 'rgba(0, 200, 81, 0.2)')
+                                    : customAlert.type === 'error'
+                                        ? (colors.statusErrorBg || colors.errorContainer || 'rgba(239, 68, 68, 0.16)')
+                                        : (colors.statusWarningBg || 'rgba(255, 159, 26, 0.2)')
                         }}>
                             <MaterialIcons
                                 name={customAlert.type === 'success' ? 'check' : customAlert.type === 'error' ? 'close' : 'warning'}
                                 size={32}
-                                color={customAlert.type === 'success' ? '#22c55e' : customAlert.type === 'error' ? '#ef4444' : '#f59e0b'}
+                                color={
+                                    customAlert.type === 'success'
+                                        ? (colors.statusSuccess || '#22c55e')
+                                        : customAlert.type === 'error'
+                                            ? (colors.error || colors.statusError || '#ef4444')
+                                            : (colors.statusWarning || '#f59e0b')
+                                }
                             />
                         </View>
                         <Text style={{ fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 16, textAlign: 'center' }}>{customAlert.title}</Text>
@@ -532,12 +554,24 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                             <TouchableOpacity
                                 testID="custom-alert-confirm-button"
                                 style={{
-                                    flex: 1, padding: 14, borderRadius: 10, alignItems: 'center', backgroundColor: customAlert.type === 'warning' ? '#ef4444' : colors.primary,
-                                    justifyContent: 'center'
+                                    flex: 1,
+                                    padding: 14,
+                                    borderRadius: 10,
+                                    alignItems: 'center',
+                                    backgroundColor: customAlert.type === 'warning' ? (colors.error || colors.statusError || '#ef4444') : colors.primary,
+                                    justifyContent: 'center',
                                 }}
                                 onPress={customAlert.onConfirm}
                             >
-                                <MaterialIcons name="check" size={24} color="#fff" />
+                                <MaterialIcons
+                                    name="check"
+                                    size={24}
+                                    color={
+                                        customAlert.type === 'warning'
+                                            ? (colors.onError || '#ffffff')
+                                            : getContrastOnPrimary(colors)
+                                    }
+                                />
                             </TouchableOpacity>
                         </View>
                     </View>

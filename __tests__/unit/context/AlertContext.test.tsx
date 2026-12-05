@@ -111,7 +111,8 @@ describe('AlertContext (PF-265)', () => {
                             message: '¿Deseas continuar?',
                             type: 'confirm',
                             buttons: [
-                                { text: 'Aceptar', style: 'default', onPress: onCustomPress },
+                                { text: 'Cancelar', style: 'cancel', testID: 'alert-cancel-button' },
+                                { text: 'Aceptar', style: 'default', testID: 'alert-confirm-button', onPress: onCustomPress },
                             ],
                         })}
                     >
@@ -299,6 +300,30 @@ describe('AlertContext (PF-265)', () => {
             const button = getByText('Entendido');
             fireEvent.press(button);
 
+            await waitFor(() => {
+                expect(queryByTestId('alert-modal')).toBeNull();
+            });
+        });
+
+        it('renders explicit testID on alert buttons when configured (PF-458)', async () => {
+            const onConfirm = jest.fn();
+            const { getByTestId, queryByTestId } = await render(
+                <AlertProvider>
+                    <AlertTester onCustomPress={onConfirm} />
+                </AlertProvider>
+            );
+
+            fireEvent.press(getByTestId('btn-confirm'));
+
+            await waitFor(() => {
+                expect(getByTestId('alert-modal')).toBeTruthy();
+            });
+
+            expect(getByTestId('alert-cancel-button')).toBeTruthy();
+            const confirmButton = getByTestId('alert-confirm-button');
+            fireEvent.press(confirmButton);
+
+            expect(onConfirm).toHaveBeenCalledTimes(1);
             await waitFor(() => {
                 expect(queryByTestId('alert-modal')).toBeNull();
             });
