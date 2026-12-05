@@ -2,6 +2,7 @@ import React, { ErrorInfo, ReactNode } from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTheme } from '../context/ThemeContext';
+import { getContrastOnPrimary } from '../theme/colors';
 import { ErrorReportingService } from '../services/ErrorReportingService';
 
 interface Props {
@@ -91,7 +92,7 @@ const DefaultErrorFallback: React.FC<{ onRetry: () => void; error: Error | null 
         retryButtonText: {
             fontSize: 16,
             fontWeight: 'bold',
-            color: '#fff',
+            color: getContrastOnPrimary(colors),
         },
     });
 
@@ -105,7 +106,7 @@ const DefaultErrorFallback: React.FC<{ onRetry: () => void; error: Error | null 
         Ha ocurrido un error inesperado al renderizar esta pantalla. Por favor, reintenta o vuelve a cargar la app.
       </Text>
       <TouchableOpacity style={styles.retryButton} onPress={onRetry}>
-        <MaterialIcons name="refresh" size={20} color="#fff" />
+        <MaterialIcons name="refresh" size={20} color={getContrastOnPrimary(colors)} />
         <Text style={styles.retryButtonText}>Reintentar</Text>
       </TouchableOpacity>
     </View>

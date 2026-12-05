@@ -5,6 +5,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
+import { getContrastOnPrimary } from '../theme/colors';
 import { AuthContext } from '../context/AuthContext';
 import { useProgressController } from '../controllers/useProgressController';
 import { PRGlowCard } from '../components/history/PRGlowCard';
@@ -124,7 +125,7 @@ const ProgressScreen: React.FC<ProgressScreenProps> = ({ navigation }) => {
                     fontWeight: '700',
                 },
                 timeframeTextActive: {
-                    color: '#FFFFFF',
+                    color: getContrastOnPrimary(colors),
                 },
                 scrollView: { padding: 16 },
                 progressItem: {

@@ -13,6 +13,7 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../context/ThemeContext';
+import { getContrastOnPrimary } from '../../theme/colors';
 import {
     RebalanceMuscleAction,
     RebalanceOperation,
@@ -328,7 +329,7 @@ export const RoutineRebalanceModal: React.FC<RoutineRebalanceModalProps> = ({
                 confirmText: {
                     fontSize: 15,
                     fontWeight: '700',
-                    color: '#FFFFFF',
+                    color: getContrastOnPrimary(colors),
                 },
                 emptyState: {
                     alignItems: 'center',
@@ -539,7 +540,7 @@ export const RoutineRebalanceModal: React.FC<RoutineRebalanceModalProps> = ({
                                     testID="rebalance-confirm-button"
                                 >
                                     {saving ? (
-                                        <ActivityIndicator size="small" color="#FFFFFF" />
+                                        <ActivityIndicator size="small" color={getContrastOnPrimary(colors)} />
                                     ) : (
                                         <Text style={styles.confirmText}>
                                             {activateImmediately

@@ -11,6 +11,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import AsyncStorage from '@react-native-async-storage/async-storage';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
+import { getContrastOnPrimary } from '../theme/colors';
 import { LogService } from '../services/LogService';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../navigation/AuthNavigator';
@@ -345,12 +346,17 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }) => {
             minWidth: 140,
         },
         primaryActionDisabled: {
-            opacity: 0.45,
+            backgroundColor: colors.surfaceContainerHigh || colors.surfaceHighlight || colors.border,
+            borderWidth: 1,
+            borderColor: colors.outlineVariant || colors.border,
         },
         primaryActionText: {
-            color: colors.textOnPrimary,
+            color: getContrastOnPrimary(colors),
             fontSize: 16,
             fontWeight: 'bold',
+        },
+        primaryActionTextDisabled: {
+            color: colors.onSurfaceVariant || colors.textSecondary,
         },
     });
 
@@ -527,7 +533,7 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }) => {
                     disabled={isNextDisabled}
                     testID={currentStep === 3 ? 'finish-button' : 'next-button'}
                 >
-                    <Text style={styles.primaryActionText}>
+                    <Text style={[styles.primaryActionText, isNextDisabled && styles.primaryActionTextDisabled]}>
                         {currentStep === 3
                             ? isSaving
                                 ? t('common.saving', 'Guardando...')
@@ -537,7 +543,7 @@ const OnboardingScreen: React.FC<OnboardingScreenProps> = ({ navigation }) => {
                     <MaterialIcons
                         name={currentStep === 3 ? 'rocket-launch' : 'arrow-forward'}
                         size={18}
-                        color={colors.textOnPrimary}
+                        color={isNextDisabled ? (colors.onSurfaceVariant || colors.textSecondary) : getContrastOnPrimary(colors)}
                     />
                 </TouchableOpacity>
             </View>

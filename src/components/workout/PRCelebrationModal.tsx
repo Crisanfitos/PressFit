@@ -4,6 +4,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { BrokenPRDetail } from '../../services/PersonalRecordService';
 import { HapticService } from '../../services/HapticService';
+import { getContrastOnPrimary } from '../../theme/colors';
 
 export interface PRCelebrationModalProps {
     visible: boolean;
@@ -37,6 +38,7 @@ export const PRCelebrationModal: React.FC<PRCelebrationModalProps> = ({
     const textColor = colors?.text || '#ffffff';
     const textSec = colors?.textSecondary || '#94a3b8';
     const primaryColor = colors?.primary || '#f59e0b';
+    const onPrimaryColor = colors?.primary ? getContrastOnPrimary(colors) : '#0f172a';
     const borderColor = colors?.border || '#334155';
 
     const handleContinue = () => {
@@ -188,7 +190,7 @@ export const PRCelebrationModal: React.FC<PRCelebrationModalProps> = ({
                             onPress={handleContinue}
                             activeOpacity={0.8}
                         >
-                            <Text style={styles.primaryButtonText}>{t('prCelebration.continue', '¡A por más!')}</Text>
+                            <Text style={[styles.primaryButtonText, { color: onPrimaryColor }]}>{t('prCelebration.continue', '¡A por más!')}</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -308,7 +310,6 @@ const styles = StyleSheet.create({
         elevation: 3,
     },
     primaryButtonText: {
-        color: '#ffffff',
         fontSize: 16,
         fontWeight: '800',
     },

@@ -2,7 +2,7 @@ import React from 'react';
 import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
-import { ThemeColors } from '../../theme/colors';
+import { ThemeColors, getContrastOnPrimary } from '../../theme/colors';
 
 export interface TodayRoutineHeroCardProps {
     dayName?: string;
@@ -257,9 +257,7 @@ export const TodayRoutineHeroCard: React.FC<TodayRoutineHeroCardProps> = React.m
                 style={[
                     styles.ctaButton,
                     {
-                        backgroundColor: isCompleted
-                            ? (colors.primary || colors.statusSuccess)
-                            : (colors.secondaryContainer || colors.primary),
+                        backgroundColor: colors.primary || colors.statusSuccess,
                     },
                 ]}
                 onPress={onStartPress}
@@ -269,12 +267,12 @@ export const TodayRoutineHeroCard: React.FC<TodayRoutineHeroCardProps> = React.m
                 <MaterialIcons
                     name={ctaIcon}
                     size={22}
-                    color={colors.onSecondary || colors.onPrimary || '#ffffff'}
+                    color={getContrastOnPrimary(colors)}
                 />
                 <Text
                     style={[
                         styles.ctaText,
-                        { color: colors.onSecondary || colors.onPrimary || '#ffffff' },
+                        { color: getContrastOnPrimary(colors) },
                     ]}
                 >
                     {ctaLabel}

@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, Modal, TouchableOpacity, StyleSheet, Alert } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { RecoverySession } from '../../services/WorkoutRecoveryService';
+import { getContrastOnPrimary } from '../../theme/colors';
 
 export interface ResumeWorkoutModalProps {
     visible: boolean;
@@ -120,12 +121,12 @@ export const ResumeWorkoutModal: React.FC<ResumeWorkoutModalProps> = ({
                         <TouchableOpacity
                             testID="resume-workout-confirm-button"
                             accessibilityLabel="resume-workout-confirm-button"
-                            style={[styles.resumeButton, { backgroundColor: colors.primaryContainer || colors.primary }]}
+                            style={[styles.resumeButton, { backgroundColor: colors.primary }]}
                             onPress={onResume}
                             activeOpacity={0.8}
                         >
-                            <MaterialIcons name="play-arrow" size={22} color={colors.onPrimaryContainer || '#ffffff'} />
-                            <Text style={[styles.resumeButtonText, { color: colors.onPrimaryContainer || '#ffffff' }]}>Reanudar Sesión</Text>
+                            <MaterialIcons name="play-arrow" size={22} color={getContrastOnPrimary(colors)} />
+                            <Text style={[styles.resumeButtonText, { color: getContrastOnPrimary(colors) }]}>Reanudar Sesión</Text>
                         </TouchableOpacity>
 
                         <TouchableOpacity
@@ -216,7 +217,6 @@ const styles = StyleSheet.create({
         gap: 8,
     },
     resumeButtonText: {
-        color: '#ffffff',
         fontSize: 16,
         fontWeight: '600',
     },
