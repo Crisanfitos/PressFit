@@ -1,10 +1,17 @@
 import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import { PresetRoutinesScreen } from '../../src/screens/PresetRoutinesScreen';
+import { RoutineService } from '../../src/services/RoutineService';
 import i18n from '../../src/i18n';
 
 jest.mock('../../src/context/AuthContext', () => ({
     useAuth: () => ({ user: { id: 'test-user-id' } }),
+}));
+
+jest.mock('../../src/services/RoutineService', () => ({
+    RoutineService: {
+        importPresetRoutine: jest.fn(),
+    },
 }));
 
 const mockNavigation = {
@@ -71,7 +78,7 @@ describe('PresetRoutinesScreen Component (RNTL)', () => {
             <PresetRoutinesScreen navigation={mockNavigation} />
         );
 
-        fireEvent.press(getByTestId('filter-category-Hipertrofia'));
+        await fireEvent.press(getByTestId('filter-category-Hipertrofia'));
         expect(getByText('Push / Pull / Legs (PPL) 6 Días')).toBeTruthy();
     });
 
@@ -89,7 +96,7 @@ describe('PresetRoutinesScreen Component (RNTL)', () => {
             <PresetRoutinesScreen navigation={mockNavigation} />
         );
 
-        fireEvent.press(getByTestId('preset-routine-card-0'));
+        await fireEvent.press(getByTestId('preset-routine-card-0'));
         await waitFor(() => {
             expect(getByTestId('preset-routine-import-button')).toBeTruthy();
         });
@@ -100,7 +107,7 @@ describe('PresetRoutinesScreen Component (RNTL)', () => {
             <PresetRoutinesScreen navigation={mockNavigation} />
         );
 
-        fireEvent.press(getByTestId('back-button'));
+        await fireEvent.press(getByTestId('back-button'));
         expect(mockNavigation.goBack).toHaveBeenCalled();
     });
 
@@ -109,10 +116,29 @@ describe('PresetRoutinesScreen Component (RNTL)', () => {
             <PresetRoutinesScreen navigation={mockNavigation} />
         );
 
-        fireEvent.press(getByTestId('create-routine-from-scratch-button'));
+        await fireEvent.press(getByTestId('create-routine-from-scratch-button'));
         expect(mockNavigation.navigate).toHaveBeenCalledWith('RoutineEditor');
 
-        fireEvent.press(getByTestId('create-blank-routine-tile'));
+        await fireEvent.press(getByTestId('create-blank-routine-tile'));
+        expect(mockNavigation.navigate).toHaveBeenCalledWith('RoutineEditor');
+    });
+
+    test('displays in-tree confirmation overlay after importing a preset and navigates to RoutineEditor (PF-BUG-072)', async () => {
+        (RoutineService.importPresetRoutine as jest.Mock).mockResolvedValue({ data: { id: 'new-r' }, error: null });
+
+        const { getByTestId, findByTestId, getByText } = await render(
+            <PresetRoutinesScreen navigation={mockNavigation} />
+        );
+
+        await fireEvent.press(getByTestId('preset-routine-card-0'));
+        const confirmBtn = await findByTestId('confirm-import-button');
+        await fireEvent.press(confirmBtn);
+
+        const overlay = await findByTestId('preset-assigned-modal');
+        expect(overlay).toBeTruthy();
+        expect(getByText('¡Rutina Asignada!')).toBeTruthy();
+
+        await fireEvent.press(getByTestId('preset-assigned-go-routines-btn'));
         expect(mockNavigation.navigate).toHaveBeenCalledWith('RoutineEditor');
     });
 });
