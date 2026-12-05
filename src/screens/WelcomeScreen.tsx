@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
+import { getContrastOnPrimary } from '../theme/colors';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../navigation/AuthNavigator';
 
@@ -53,7 +54,7 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ navigation }) => {
             alignItems: 'center',
         },
         primaryButtonText: {
-            color: colors.textOnPrimary,
+            color: getContrastOnPrimary(colors),
             fontSize: 18,
             fontWeight: 'bold',
         },
@@ -72,15 +73,35 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ navigation }) => {
         onboardingButton: {
             flexDirection: 'row',
             alignItems: 'center',
+            gap: 12,
+            paddingVertical: 14,
+            paddingHorizontal: 16,
+            marginTop: 8,
+            borderRadius: 14,
+            backgroundColor: colors.surfaceContainerLow || colors.surface,
+            borderWidth: 1,
+            borderColor: colors.outlineVariant || colors.border,
+        },
+        onboardingIconBadge: {
+            width: 36,
+            height: 36,
+            borderRadius: 18,
+            backgroundColor: `${colors.primary}1F`,
+            alignItems: 'center',
             justifyContent: 'center',
-            gap: 8,
-            paddingVertical: 12,
-            marginTop: 4,
+        },
+        onboardingTextContainer: {
+            flex: 1,
         },
         onboardingButtonText: {
-            color: colors.primary,
-            fontSize: 15,
-            fontWeight: '600',
+            color: colors.text,
+            fontSize: 14,
+            fontWeight: '700',
+        },
+        onboardingSubtext: {
+            color: colors.textSecondary,
+            fontSize: 12,
+            marginTop: 2,
         },
     });
 
@@ -119,10 +140,18 @@ const WelcomeScreen: React.FC<WelcomeScreenProps> = ({ navigation }) => {
                         onPress={() => navigation.navigate('Onboarding')}
                         testID="onboarding-button"
                     >
-                        <MaterialIcons name="auto-awesome" size={18} color={colors.primary} />
-                        <Text style={styles.onboardingButtonText}>
-                            {t('auth.startOnboarding', 'Test Inicial / Onboarding')}
-                        </Text>
+                        <View style={styles.onboardingIconBadge}>
+                            <MaterialIcons name="auto-awesome" size={18} color={colors.primary} />
+                        </View>
+                        <View style={styles.onboardingTextContainer}>
+                            <Text style={styles.onboardingButtonText}>
+                                {t('auth.startOnboardingTitle', '¿Nuevo en PressFit? Configura tu plan')}
+                            </Text>
+                            <Text style={styles.onboardingSubtext}>
+                                {t('auth.startOnboardingSubtitle', '3 preguntas rápidas · menos de 1 min')}
+                            </Text>
+                        </View>
+                        <MaterialIcons name="chevron-right" size={20} color={colors.textSecondary} />
                     </TouchableOpacity>
                 </View>
             </View>

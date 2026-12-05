@@ -102,6 +102,13 @@ describe('linkingConfig (PF-279)', () => {
             const profileMainRoute = nestedState?.routes.find((r: any) => r.name === 'ProfileMain');
             expect(profileMainRoute).toBeDefined();
         });
+
+        it('resolves onboarding to Onboarding auth screen (PF-461)', () => {
+            const state = getStateFromPath('onboarding', linkingConfig.config as any);
+            expect(state).toBeDefined();
+            const onboardingRoute = state?.routes.find((r) => r.name === 'Onboarding');
+            expect(onboardingRoute).toBeDefined();
+        });
     });
 
     describe('getInitialURL', () => {

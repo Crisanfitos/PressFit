@@ -39,6 +39,7 @@ export const linkingConfig: LinkingOptions<any> = {
                 },
             },
             Welcome: 'welcome',
+            Onboarding: 'onboarding',
             Login: 'login',
             SignUp: 'signup',
         },

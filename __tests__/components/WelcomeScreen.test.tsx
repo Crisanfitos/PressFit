@@ -24,6 +24,8 @@ describe('WelcomeScreen Integration (RNTL)', () => {
         expect(getByTestId('login-button')).toBeTruthy();
         expect(getByText('Crear Cuenta')).toBeTruthy();
         expect(getByTestId('signup-button')).toBeTruthy();
+        expect(getByText('¿Nuevo en PressFit? Configura tu plan')).toBeTruthy();
+        expect(getByText('3 preguntas rápidas · menos de 1 min')).toBeTruthy();
     });
 
     it('navigates to LoginScreen when "Iniciar Sesión" is pressed', async () => {

@@ -68,7 +68,9 @@
     "forgotPasswordSuccessTitle": "Email sent",
     "forgotPasswordSuccessMessage": "If an account exists for this email, you will receive password reset instructions.",
     "orSignUpWith": "or sign up with",
-    "continueWithGoogle": "Continue with Google"
+    "continueWithGoogle": "Continue with Google",
+    "startOnboardingTitle": "New to PressFit? Build your plan",
+    "startOnboardingSubtitle": "3 quick questions · under 1 min"
   },
   "navigation": {
     "semana": "Week",
@@ -733,5 +735,20 @@
     "restoredBanner": "Connection restored — Syncing changes",
     "retry": "Retry",
     "retryConnection": "Retry connection"
+  },
+  "onboarding": {
+    "daysEmptyHint": "Pick how many days you want to train to get a tailored weekly split.",
+    "recommendedSplitLabel": "Recommended split",
+    "estimatedSessionDuration": "Estimated duration",
+    "split2Name": "Full Body (2 days)",
+    "split2Desc": "Whole-body sessions hitting every muscle group twice per week.",
+    "split3Name": "Full Body (3 days · Recommended)",
+    "split3Desc": "Optimal balance of frequency, recovery, and steady progression.",
+    "split4Name": "Upper / Lower Split",
+    "split4Desc": "Alternates upper and lower sessions for higher training volume and strength.",
+    "split5Name": "Push · Pull · Legs + Upper/Lower",
+    "split5Desc": "Extra muscle focus without crowding weekly recovery.",
+    "split6Name": "Push · Pull · Legs (x2)",
+    "split6Desc": "High-frequency twice-weekly split geared toward advanced hypertrophy."
   }
 }
