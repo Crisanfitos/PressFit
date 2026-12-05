@@ -1,8 +1,12 @@
 import React from 'react';
-import { createMaterialTopTabNavigator } from '@react-navigation/material-top-tabs';
+import {
+    createMaterialTopTabNavigator,
+    MaterialTopTabBar,
+    type MaterialTopTabBarProps,
+} from '@react-navigation/material-top-tabs';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useSafeAreaInsets } from 'react-native-safe-area-context';
-import { getFocusedRouteNameFromRoute, RouteProp , useNavigation } from '@react-navigation/native';
+import { getFocusedRouteNameFromRoute, useNavigation } from '@react-navigation/native';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
 
@@ -18,6 +22,10 @@ import { View } from 'react-native';
 import { getActiveWorkoutParams } from '../services/TimerNotificationService';
 import { useWorkoutRecovery } from '../hooks/useWorkoutRecovery';
 import ResumeWorkoutModal from '../components/workout/ResumeWorkoutModal';
+import {
+    shouldHideTabBarForRoute,
+    shouldDisableTabSwipeForRoute,
+} from './tabBarVisibility';
 
 const withErrorBoundary = <P extends object>(
     Component: React.ComponentType<P>
@@ -51,6 +59,7 @@ const MainNavigator: React.FC = () => {
     const navigation = useNavigation<any>();
 
     const [isWorkoutFocused, setIsWorkoutFocused] = React.useState(false);
+    const [isTabBarHidden, setIsTabBarHidden] = React.useState(false);
     const { pendingSession, handleResume, handleDiscard } = useWorkoutRecovery(navigation);
 
     React.useEffect(() => {
@@ -61,7 +70,9 @@ const MainNavigator: React.FC = () => {
             while (currentRoute?.state?.index !== undefined) {
                 currentRoute = currentRoute.state.routes[currentRoute.state.index];
             }
-            setIsWorkoutFocused(currentRoute?.name === 'Workout');
+            const routeName = currentRoute?.name;
+            setIsWorkoutFocused(routeName === 'Workout');
+            setIsTabBarHidden(shouldHideTabBarForRoute(routeName));
         };
 
         checkFocus();
@@ -69,12 +80,14 @@ const MainNavigator: React.FC = () => {
         return unsubscribe;
     }, [navigation]);
 
-    const getSwipeEnabled = (route: RouteProp<MainTabParamList, keyof MainTabParamList>) => {
-        const routeName = getFocusedRouteNameFromRoute(route) ?? 'MonthlyCalendar';
-        // Disabled swipe on detail screens across all subnavigators
-        const disabledScreens = ['Workout', 'WorkoutDay', 'ExerciseLibrary', 'ExerciseDetail', 'RoutineEditor', 'RoutineDetail', 'WeeklyCalendarV2', 'ExerciseTracking', 'ExerciseCatalog'];
-        return !disabledScreens.includes(routeName);
-    };
+    const renderTabBar = React.useCallback((props: MaterialTopTabBarProps) => {
+        const activeTabRoute = props.state.routes[props.state.index];
+        const focusedRouteName = getFocusedRouteNameFromRoute(activeTabRoute);
+        if (shouldHideTabBarForRoute(focusedRouteName)) {
+            return null;
+        }
+        return <MaterialTopTabBar {...props} />;
+    }, []);
 
     const handlePillPress = async () => {
         const params = await getActiveWorkoutParams();
@@ -93,8 +106,9 @@ const MainNavigator: React.FC = () => {
             <Tab.Navigator
                 tabBarPosition="bottom"
                 initialRouteName="Semana"
-                screenOptions={{
-                    swipeEnabled: true,
+                tabBar={renderTabBar}
+                screenOptions={({ route }) => ({
+                    swipeEnabled: !shouldDisableTabSwipeForRoute(getFocusedRouteNameFromRoute(route)),
                     tabBarStyle: {
                         backgroundColor: colors.surfaceContainerLowest || colors.tabBar,
                         borderTopColor: colors.outlineVariant || colors.border,
@@ -118,20 +132,19 @@ const MainNavigator: React.FC = () => {
                         textTransform: 'none',
                         marginTop: -4,
                     },
-                }}
+                })}
             >
                 <Tab.Screen
                     name="Semana"
                     component={WeeklyPlanNavigatorWithBoundary}
-                    options={({ route }) => ({
-                        swipeEnabled: getSwipeEnabled(route),
+                    options={{
                         tabBarLabel: t('navigation.routines', 'Rutinas'),
                         tabBarButtonTestID: 'tab-semana',
                         tabBarAccessibilityLabel: 'tab-semana',
                         tabBarIcon: ({ color }) => (
                             <MaterialIcons name="calendar-today" size={22} color={color} />
                         ),
-                    })}
+                    }}
                 />
                 <Tab.Screen
                     name="Progreso"
@@ -160,7 +173,7 @@ const MainNavigator: React.FC = () => {
             </Tab.Navigator>
             <RestTimerFloatingBar
                 visible={isWorkoutFocused ? false : undefined}
-                bottomOffset={65 + insets.bottom}
+                bottomOffset={isTabBarHidden ? 16 + insets.bottom : 65 + insets.bottom}
                 onPress={handlePillPress}
             />
             <ResumeWorkoutModal
