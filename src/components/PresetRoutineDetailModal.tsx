@@ -12,6 +12,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { PresetRoutine } from '../types/models';
 import { useTheme } from '../context/ThemeContext';
+import { getContrastOnPrimary } from '../theme/colors';
 
 interface PresetRoutineDetailModalProps {
     visible: boolean;
@@ -31,6 +32,7 @@ export const PresetRoutineDetailModal: React.FC<PresetRoutineDetailModalProps> =
     const { t } = useTranslation();
     const { theme } = useTheme();
     const { colors } = theme;
+    const onPrimaryColor = getContrastOnPrimary(colors);
 
     if (!preset) return null;
 
@@ -92,13 +94,30 @@ export const PresetRoutineDetailModal: React.FC<PresetRoutineDetailModalProps> =
                                     },
                                 ]}
                             >
-                                <View style={styles.dayHeader}>
-                                    <Text style={[styles.dayName, { color: colors.text || '#FFFFFF' }]}>
+                                <View style={styles.dayHeader} testID={`preset-day-header-${day.orden}`}>
+                                    <Text
+                                        style={[styles.dayName, { color: colors.text || '#FFFFFF' }]}
+                                        numberOfLines={2}
+                                        testID={`preset-day-name-${day.orden}`}
+                                    >
                                         {day.nombre_dia}
                                     </Text>
-                                    <Text style={[styles.dayOrder, { color: colors.textSecondary || '#71717A' }]}>
-                                        {t('presetRoutines.day', 'Día')} {day.orden}
-                                    </Text>
+                                    <View
+                                        style={[
+                                            styles.dayOrderBadge,
+                                            {
+                                                backgroundColor: colors.surface || '#1E1E1E',
+                                                borderColor: colors.border || '#27272A',
+                                            },
+                                        ]}
+                                    >
+                                        <Text
+                                            style={[styles.dayOrder, { color: colors.textSecondary || '#71717A' }]}
+                                            testID={`preset-day-order-${day.orden}`}
+                                        >
+                                            {t('presetRoutines.day', 'Día')} {day.orden}
+                                        </Text>
+                                    </View>
                                 </View>
 
                                 {day.descripcion ? (
@@ -152,11 +171,11 @@ export const PresetRoutineDetailModal: React.FC<PresetRoutineDetailModalProps> =
                                 ]}
                             >
                                 {isImporting ? (
-                                    <ActivityIndicator color="#000000" />
+                                    <ActivityIndicator color={onPrimaryColor} />
                                 ) : (
                                     <>
-                                        <MaterialIcons name="check-circle" size={20} color="#000000" />
-                                        <Text style={styles.confirmBtnText}>
+                                        <MaterialIcons name="check-circle" size={20} color={onPrimaryColor} />
+                                        <Text style={[styles.confirmBtnText, { color: onPrimaryColor }]}>
                                             {t('presetRoutines.useThisRoutine', 'Usar esta Rutina')}
                                         </Text>
                                     </>
@@ -234,17 +253,28 @@ const styles = StyleSheet.create({
     },
     dayHeader: {
         flexDirection: 'row',
-        alignItems: 'center',
+        alignItems: 'flex-start',
         justifyContent: 'space-between',
+        gap: 10,
         marginBottom: 6,
     },
     dayName: {
+        flex: 1,
+        flexShrink: 1,
         fontSize: 15,
         fontWeight: '700',
+        lineHeight: 20,
+    },
+    dayOrderBadge: {
+        flexShrink: 0,
+        paddingHorizontal: 8,
+        paddingVertical: 3,
+        borderRadius: 999,
+        borderWidth: 1,
     },
     dayOrder: {
         fontSize: 12,
-        fontWeight: '500',
+        fontWeight: '600',
     },
     dayDesc: {
         fontSize: 12,
@@ -294,7 +324,6 @@ const styles = StyleSheet.create({
         gap: 8,
     },
     confirmBtnText: {
-        color: '#000000',
         fontSize: 15,
         fontWeight: '700',
         textTransform: 'uppercase',
