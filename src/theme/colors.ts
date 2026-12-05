@@ -413,5 +413,12 @@ export const themes: { dark: Theme; light: Theme } = {
     }
 };
 
+/**
+ * Returns the WCAG-compliant foreground color for text/icons rendered on `colors.primary`
+ * or `colors.primaryContainer`, preserving compatibility with test mocks that omit `onPrimary`.
+ */
+export const getContrastOnPrimary = (themeColors?: Partial<ThemeColors> | null): string =>
+    themeColors?.onPrimary || themeColors?.textOnPrimary || '#ffffff';
+
 // Backward compatibility export
 export const colors = themes.dark.colors;

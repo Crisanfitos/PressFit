@@ -21,6 +21,7 @@ import {
   DEFAULT_BAR_WEIGHT_LB,
 } from '../../utils/plateCalculator';
 import { ThemeColors } from '../../types/theme';
+import { getContrastOnPrimary } from '../../theme/colors';
 import PlateVisualizer from './PlateVisualizer';
 import { HapticService } from '../../services/HapticService';
 import { AuthContext } from '../../context/AuthContext';
@@ -297,7 +298,7 @@ export const PlateCalculatorModal: React.FC<PlateCalculatorModalProps> = ({
                         style={[
                           styles.barChipText,
                           {
-                            color: isSelected ? '#FFFFFF' : colors.text,
+                            color: isSelected ? getContrastOnPrimary(colors) : colors.text,
                             fontWeight: isSelected ? '700' : '500',
                           },
                         ]}
@@ -387,8 +388,8 @@ export const PlateCalculatorModal: React.FC<PlateCalculatorModalProps> = ({
                 style={[styles.applyBtn, { backgroundColor: colors.primary }]}
                 onPress={handleApply}
               >
-                <MaterialIcons name="check" size={18} color="#FFFFFF" style={{ marginRight: 4 }} />
-                <Text style={styles.applyBtnText}>
+                <MaterialIcons name="check" size={18} color={getContrastOnPrimary(colors)} style={{ marginRight: 4 }} />
+                <Text style={[styles.applyBtnText, { color: getContrastOnPrimary(colors) }]}>
                   {t('plateCalculator.applyWeight', 'Aplicar {{weight}} {{unit}}', {
                     weight: result.totalWeight,
                     unit,
@@ -592,7 +593,6 @@ const styles = StyleSheet.create({
     justifyContent: 'center',
   },
   applyBtnText: {
-    color: '#FFFFFF',
     fontSize: 14,
     fontWeight: '700',
   },

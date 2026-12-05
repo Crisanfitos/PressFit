@@ -4,6 +4,7 @@ import AsyncStorage from '@react-native-async-storage/async-storage';
 import PlateCalculatorModal from '../../src/components/workout/PlateCalculatorModal';
 import { PlateSettingsService } from '../../src/services/PlateSettingsService';
 import i18n from '../../src/i18n';
+import { themes } from '../../src/theme/colors';
 
 jest.mock('../../src/services/HapticService', () => ({
   HapticService: {
@@ -282,6 +283,29 @@ describe('PlateCalculatorModal Component (RNTL)', () => {
     expect(getByText('Total')).toBeTruthy();
     expect(getByText('Close')).toBeTruthy();
     expect(getByText('Apply 100 kg')).toBeTruthy();
+  });
+
+  it('uses WCAG onPrimary foreground color for dark theme apply CTA and selected bar chip (PF-457)', async () => {
+    const { getByText } = await render(
+      <PlateCalculatorModal
+        visible={true}
+        onClose={mockOnClose}
+        initialWeight={100}
+        unit="kg"
+        colors={themes.dark.colors}
+        onApplyWeight={mockOnApplyWeight}
+      />
+    );
+
+    const applyText = getByText('Aplicar 100 kg');
+    expect(applyText.props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ color: themes.dark.colors.onPrimary })])
+    );
+
+    const selectedBarChipText = getByText('20 kg (Estándar)');
+    expect(selectedBarChipText.props.style).toEqual(
+      expect.arrayContaining([expect.objectContaining({ color: themes.dark.colors.onPrimary })])
+    );
   });
 });
 

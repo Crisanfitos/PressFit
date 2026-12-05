@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../context/ThemeContext';
+import { getContrastOnPrimary } from '../../theme/colors';
 
 export interface ScienceCoachCalloutProps {
     title: string;
@@ -92,7 +93,7 @@ export const ScienceCoachCallout: React.FC<ScienceCoachCalloutProps> = ({
                 ctaText: {
                     fontSize: 13,
                     fontWeight: '700',
-                    color: '#FFFFFF',
+                    color: getContrastOnPrimary(colors),
                 },
             }),
         [colors]

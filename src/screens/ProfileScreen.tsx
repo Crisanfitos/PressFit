@@ -6,6 +6,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { AuthContext } from '../context/AuthContext';
 import { useTheme } from '../context/ThemeContext';
+import { getContrastOnPrimary } from '../theme/colors';
 import { useProfileController } from '../controllers/useProfileController';
 import EditProfileModal from '../components/EditProfileModal';
 import LogoutConfirmationModal from '../components/LogoutConfirmationModal';
@@ -278,9 +279,9 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                         onPressAvatar={handlePhotoSelection}
                         avatarActionIcon={
                             uploadingPhoto ? (
-                                <ActivityIndicator size="small" color="#FFFFFF" />
+                                <ActivityIndicator size="small" color={getContrastOnPrimary(colors)} />
                             ) : (
-                                <MaterialIcons name="camera-alt" size={13} color="#FFFFFF" />
+                                <MaterialIcons name="camera-alt" size={13} color={getContrastOnPrimary(colors)} />
                             )
                         }
                     />

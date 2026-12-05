@@ -14,6 +14,7 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
+import { getContrastOnPrimary } from '../theme/colors';
 import { ExerciseService, CustomExerciseInput } from '../services/ExerciseService';
 import { LogService } from '../services/LogService';
 import { isValidYouTubeUrl } from '../utils/youtubeUtils';
@@ -404,9 +405,9 @@ export const CreateCustomExerciseModal: React.FC<CreateCustomExerciseModalProps>
               testID="custom-exercise-submit-button"
             >
               {loading ? (
-                <ActivityIndicator color="#FFF" size="small" />
+                <ActivityIndicator color={getContrastOnPrimary(colors)} size="small" />
               ) : (
-                <Text style={[styles.buttonText, { color: '#FFF' }]}>
+                <Text style={[styles.buttonText, { color: getContrastOnPrimary(colors) }]}>
                   {isEditing ? t('common.saveChanges', 'Guardar Cambios') : t('customExercise.saveExercise', 'Guardar Ejercicio')}
                 </Text>
               )}

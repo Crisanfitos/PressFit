@@ -10,6 +10,7 @@ import {
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTheme } from '../../context/ThemeContext';
 import { ThemeColors } from '../../types/theme';
+import { getContrastOnPrimary } from '../../theme/colors';
 import { ShareService } from '../../services/ShareService';
 import { LogService } from '../../services/LogService';
 import SocialCardCanvas, { SocialCardData, CardAspectRatio } from './SocialCardCanvas';
@@ -30,6 +31,7 @@ export const ShareModal: React.FC<ShareModalProps> = ({
 }) => {
   const themeContext = useTheme();
   const colors = propColors || themeContext.theme.colors;
+  const onPrimaryColor = getContrastOnPrimary(colors);
   const [aspectRatio, setAspectRatio] = useState<CardAspectRatio>('9:16');
   const [isSharing, setIsSharing] = useState<boolean>(false);
   const cardRef = useRef<View>(null);
@@ -105,12 +107,12 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               <MaterialIcons
                 name="stay-current-portrait"
                 size={18}
-                color={aspectRatio === '9:16' ? '#FFFFFF' : colors.textSecondary}
+                color={aspectRatio === '9:16' ? onPrimaryColor : colors.textSecondary}
               />
               <Text
                 style={[
                   styles.formatTabText,
-                  { color: aspectRatio === '9:16' ? '#FFFFFF' : colors.textSecondary },
+                  { color: aspectRatio === '9:16' ? onPrimaryColor : colors.textSecondary },
                 ]}
               >
                 Historia (9:16)
@@ -131,12 +133,12 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               <MaterialIcons
                 name="crop-square"
                 size={18}
-                color={aspectRatio === '1:1' ? '#FFFFFF' : colors.textSecondary}
+                color={aspectRatio === '1:1' ? onPrimaryColor : colors.textSecondary}
               />
               <Text
                 style={[
                   styles.formatTabText,
-                  { color: aspectRatio === '1:1' ? '#FFFFFF' : colors.textSecondary },
+                  { color: aspectRatio === '1:1' ? onPrimaryColor : colors.textSecondary },
                 ]}
               >
                 Cuadrado (1:1)
@@ -176,11 +178,11 @@ export const ShareModal: React.FC<ShareModalProps> = ({
               testID="share-modal-share-btn"
             >
               {isSharing ? (
-                <ActivityIndicator size="small" color="#FFFFFF" />
+                <ActivityIndicator size="small" color={onPrimaryColor} />
               ) : (
                 <>
-                  <MaterialIcons name="share" size={20} color="#FFFFFF" />
-                  <Text style={[styles.shareButtonText, { color: '#FFFFFF' }]}>
+                  <MaterialIcons name="share" size={20} color={onPrimaryColor} />
+                  <Text style={[styles.shareButtonText, { color: onPrimaryColor }]}>
                     Compartir
                   </Text>
                 </>

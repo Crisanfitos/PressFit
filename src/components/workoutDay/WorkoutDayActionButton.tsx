@@ -4,6 +4,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { LinearGradient } from 'expo-linear-gradient';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../context/ThemeContext';
+import { getContrastOnPrimary } from '../../theme/colors';
 import { WorkoutStats } from './types';
 
 interface WorkoutDayActionButtonProps {
@@ -46,7 +47,7 @@ export const WorkoutDayActionButton: React.FC<WorkoutDayActionButtonProps> = ({
         buttonText: {
             fontSize: 17,
             fontWeight: '700',
-            color: colors.onSecondary || colors.onPrimary || '#ffffff',
+            color: getContrastOnPrimary(colors),
             marginLeft: 8,
         },
     });
@@ -89,7 +90,7 @@ export const WorkoutDayActionButton: React.FC<WorkoutDayActionButtonProps> = ({
                 colors={
                     isPendingPreviousWorkout
                         ? [colors.statusWarning || '#f59e0b', colors.primary]
-                        : [colors.secondaryContainer || colors.primary, colors.primary]
+                        : [colors.primary, colors.primaryContainer || colors.primary]
                 }
                 start={{ x: 0, y: 0 }}
                 end={{ x: 1, y: 0 }}
@@ -98,7 +99,7 @@ export const WorkoutDayActionButton: React.FC<WorkoutDayActionButtonProps> = ({
                 <MaterialIcons
                     name={getIconName()}
                     size={24}
-                    color={colors.onSecondary || colors.onPrimary || '#ffffff'}
+                    color={getContrastOnPrimary(colors)}
                 />
                 <Text style={styles.buttonText}>{getButtonLabel()}</Text>
             </LinearGradient>

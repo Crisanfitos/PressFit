@@ -13,6 +13,7 @@ import { useTranslation } from 'react-i18next';
 import { Exercise, FilterKey } from '../../controllers/useExerciseController';
 import { OldExerciseData } from '../../controllers/useSwapExerciseController';
 import { styles } from './swapExerciseStyles';
+import { getContrastOnPrimary } from '../../theme/colors';
 
 export interface SwapExerciseStep1Props {
     colors: any;
@@ -188,7 +189,7 @@ export const SwapExerciseStep1: React.FC<SwapExerciseStep1Props> = ({
                         <Text
                             style={[
                                 styles.filterChipText,
-                                { color: !filters.primaryMuscle ? '#ffffff' : colors.textSecondary },
+                                { color: !filters.primaryMuscle ? getContrastOnPrimary(colors) : colors.textSecondary },
                             ]}
                         >
                             {t('common.all', 'Todos')}
@@ -212,7 +213,7 @@ export const SwapExerciseStep1: React.FC<SwapExerciseStep1Props> = ({
                                 <Text
                                     style={[
                                         styles.filterChipText,
-                                        { color: isActive ? '#ffffff' : colors.textSecondary },
+                                        { color: isActive ? getContrastOnPrimary(colors) : colors.textSecondary },
                                     ]}
                                 >
                                     {muscle}
@@ -241,7 +242,7 @@ export const SwapExerciseStep1: React.FC<SwapExerciseStep1Props> = ({
                             <Text
                                 style={[
                                     styles.filterChipText,
-                                    { color: !filters.equipment ? '#ffffff' : colors.textSecondary },
+                                    { color: !filters.equipment ? getContrastOnPrimary(colors) : colors.textSecondary },
                                 ]}
                             >
                                 {t('common.allEquipment', 'Cualquier equipo')}
@@ -265,7 +266,7 @@ export const SwapExerciseStep1: React.FC<SwapExerciseStep1Props> = ({
                                     <Text
                                         style={[
                                             styles.filterChipText,
-                                            { color: isActive ? '#ffffff' : colors.textSecondary },
+                                            { color: isActive ? getContrastOnPrimary(colors) : colors.textSecondary },
                                         ]}
                                     >
                                         {eq}
@@ -328,8 +329,29 @@ export const SwapExerciseStep1: React.FC<SwapExerciseStep1Props> = ({
                         },
                     ]}
                 >
-                    <Text style={styles.primaryButtonText}>{t('common.continue', 'Continuar')}</Text>
-                    <MaterialIcons name="arrow-forward" size={18} color="#ffffff" style={{ marginLeft: 4 }} />
+                    <Text
+                        style={[
+                            styles.primaryButtonText,
+                            {
+                                color:
+                                    !selectedCandidate || selectedCandidate.id === oldExercise?.id
+                                        ? colors.textSecondary
+                                        : getContrastOnPrimary(colors),
+                            },
+                        ]}
+                    >
+                        {t('common.continue', 'Continuar')}
+                    </Text>
+                    <MaterialIcons
+                        name="arrow-forward"
+                        size={18}
+                        color={
+                            !selectedCandidate || selectedCandidate.id === oldExercise?.id
+                                ? colors.textSecondary
+                                : getContrastOnPrimary(colors)
+                        }
+                        style={{ marginLeft: 4 }}
+                    />
                 </TouchableOpacity>
             </View>
         </View>

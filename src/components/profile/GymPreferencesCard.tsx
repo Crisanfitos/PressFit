@@ -3,6 +3,7 @@ import { View, Text, StyleSheet, TouchableOpacity, Switch } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../context/ThemeContext';
+import { getContrastOnPrimary } from '../../theme/colors';
 import { REST_PRESETS, type GymPreferences, type WeightUnit } from '../../utils/gymPreferences';
 
 export interface GymPreferencesCardProps {
@@ -47,7 +48,7 @@ export const GymPreferencesCard: React.FC<GymPreferencesCardProps> = ({
                 },
                 segmentActive: { backgroundColor: colors.primary, borderColor: colors.primary },
                 segmentText: { fontSize: 13, fontWeight: '700', color: colors.text },
-                segmentTextActive: { color: '#FFFFFF' },
+                segmentTextActive: { color: getContrastOnPrimary(colors) },
                 presetRow: { flexDirection: 'row', gap: 8, marginBottom: 14 },
                 switchRow: {
                     flexDirection: 'row',

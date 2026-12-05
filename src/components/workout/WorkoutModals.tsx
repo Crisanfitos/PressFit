@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, Modal, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { ThemeColors } from '../../types/theme';
+import { getContrastOnPrimary } from '../../theme/colors';
 import RestTimer from '../RestTimer';
 import PlateCalculatorModal from './PlateCalculatorModal';
 
@@ -76,8 +77,11 @@ export const WorkoutModals: React.FC<WorkoutModalsProps> = ({
                                 <MaterialIcons name="add" size={24} color={colors.primary} />
                             </TouchableOpacity>
                         </View>
-                        <TouchableOpacity style={styles.confirmAddButton} onPress={onConfirmAddSets}>
-                            <Text style={styles.confirmAddButtonText}>Añadir</Text>
+                        <TouchableOpacity
+                            style={[styles.confirmAddButton, { backgroundColor: colors.primary }]}
+                            onPress={onConfirmAddSets}
+                        >
+                            <Text style={[styles.confirmAddButtonText, { color: getContrastOnPrimary(colors) }]}>Añadir</Text>
                         </TouchableOpacity>
                     </View>
                 </View>
@@ -155,10 +159,8 @@ const styles = StyleSheet.create({
         paddingVertical: 14,
         borderRadius: 12,
         alignItems: 'center',
-        backgroundColor: '#22c55e',
     },
     confirmAddButtonText: {
-        color: '#FFF',
         fontSize: 16,
         fontWeight: 'bold',
     },

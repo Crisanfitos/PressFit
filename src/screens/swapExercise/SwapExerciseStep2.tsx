@@ -11,6 +11,7 @@ import { useTranslation } from 'react-i18next';
 import { Exercise } from '../../controllers/useExerciseController';
 import { OldExerciseData } from '../../controllers/useSwapExerciseController';
 import { styles } from './swapExerciseStyles';
+import { getContrastOnPrimary } from '../../theme/colors';
 
 export interface SwapExerciseStep2Props {
     colors: any;
@@ -191,11 +192,11 @@ export const SwapExerciseStep2: React.FC<SwapExerciseStep2Props> = ({
                     ]}
                 >
                     {isSubmitting ? (
-                        <ActivityIndicator size="small" color="#ffffff" />
+                        <ActivityIndicator size="small" color={colors.textSecondary} />
                     ) : (
                         <>
-                            <MaterialIcons name="check" size={20} color="#ffffff" style={{ marginRight: 6 }} />
-                            <Text style={styles.finishButtonText}>{t('swapExercise.finalizeSwapBtn', 'Finalizar Intercambio')}</Text>
+                            <MaterialIcons name="check" size={20} color={getContrastOnPrimary(colors)} style={{ marginRight: 6 }} />
+                            <Text style={[styles.finishButtonText, { color: getContrastOnPrimary(colors) }]}>{t('swapExercise.finalizeSwapBtn', 'Finalizar Intercambio')}</Text>
                         </>
                     )}
                 </TouchableOpacity>

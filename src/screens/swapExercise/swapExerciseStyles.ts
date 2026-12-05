@@ -177,7 +177,6 @@ export const styles = StyleSheet.create({
         borderRadius: 10,
     },
     primaryButtonText: {
-        color: '#ffffff',
         fontSize: 14,
         fontWeight: 'bold',
     },
@@ -301,7 +300,6 @@ export const styles = StyleSheet.create({
         borderRadius: 10,
     },
     finishButtonText: {
-        color: '#ffffff',
         fontSize: 15,
         fontWeight: 'bold',
     },

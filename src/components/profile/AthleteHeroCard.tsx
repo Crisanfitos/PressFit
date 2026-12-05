@@ -1,6 +1,7 @@
 import React, { useMemo } from 'react';
 import { View, Text, StyleSheet, Image, TouchableOpacity } from 'react-native';
 import { useTheme } from '../../context/ThemeContext';
+import { getContrastOnPrimary } from '../../theme/colors';
 
 export interface AthleteHeroCardProps {
     displayName: string;
@@ -71,7 +72,7 @@ export const AthleteHeroCard: React.FC<AthleteHeroCardProps> = ({
                     alignItems: 'center',
                     justifyContent: 'center',
                 },
-                avatarInitials: { fontSize: 22, fontWeight: '800', color: '#FFFFFF' },
+                avatarInitials: { fontSize: 22, fontWeight: '800', color: getContrastOnPrimary(colors) },
                 nameBlock: { flex: 1 },
                 name: { fontSize: 19, fontWeight: '800', color: colors.text },
                 email: { fontSize: 13, color: colors.textSecondary, marginTop: 2 },
