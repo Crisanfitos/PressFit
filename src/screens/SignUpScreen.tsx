@@ -13,6 +13,8 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
 import { AuthContext } from '../context/AuthContext';
+import { getContrastOnPrimary } from '../theme/colors';
+import { mapAuthError } from '../services/AuthService';
 import { NativeStackNavigationProp } from '@react-navigation/native-stack';
 import { AuthStackParamList } from '../navigation/AuthNavigator';
 import KeyboardAwareContainer from '../components/KeyboardAwareContainer';
@@ -35,6 +37,21 @@ const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
     const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [error, setError] = useState('');
+
+    const onPrimaryColor = getContrastOnPrimary(colors);
+
+    const handleGoogleSignUp = async () => {
+        setError('');
+        setLoading(true);
+
+        try {
+            await authContext?.signInWithGoogle();
+        } catch (err: any) {
+            setError(mapAuthError(err));
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const handleSignUp = async () => {
         if (!fullName || !email || !password || !confirmPassword) {
@@ -85,7 +102,7 @@ const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
         },
         header: {
             alignItems: 'center',
-            marginBottom: 48,
+            marginBottom: 24,
         },
         title: {
             fontSize: 28,
@@ -99,7 +116,7 @@ const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
             marginTop: 8,
         },
         form: {
-            gap: 20,
+            gap: 16,
         },
         inputGroup: {
             gap: 8,
@@ -136,10 +153,42 @@ const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
             marginTop: 8,
         },
         signUpButtonText: {
-            color: colors.textOnPrimary,
+            color: onPrimaryColor,
             fontSize: 18,
             fontWeight: 'bold',
             display: 'flex',
+        },
+        divider: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            marginTop: 24,
+            marginBottom: 16,
+        },
+        dividerLine: {
+            flex: 1,
+            height: 1,
+            backgroundColor: colors.border,
+        },
+        dividerText: {
+            marginHorizontal: 14,
+            color: colors.textSecondary,
+            fontSize: 14,
+        },
+        googleButton: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            justifyContent: 'center',
+            gap: 10,
+            paddingVertical: 14,
+            borderRadius: 12,
+            borderWidth: 1,
+            borderColor: colors.border,
+            backgroundColor: colors.surface,
+        },
+        googleButtonText: {
+            color: colors.text,
+            fontSize: 16,
+            fontWeight: '600',
         },
         footer: {
             marginTop: 32,
@@ -181,6 +230,7 @@ const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
                 style={styles.backButton}
                 onPress={() => navigation.goBack()}
                 hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}
+                testID="signup-back-button"
             >
                 <MaterialIcons name="arrow-back" size={28} color={colors.text} />
             </TouchableOpacity>
@@ -303,7 +353,7 @@ const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
                             testID="signup-submit-button"
                         >
                             {loading ? (
-                                <ActivityIndicator color={colors.textOnPrimary} />
+                                <ActivityIndicator color={onPrimaryColor} />
                             ) : (
                                 <Text style={styles.signUpButtonText}>{t('auth.signUp')}</Text>
                             )}
@@ -315,6 +365,27 @@ const SignUpScreen: React.FC<SignUpScreenProps> = ({ navigation }) => {
                             </View>
                         ) : null}
                     </View>
+
+                    <View style={styles.divider}>
+                        <View style={styles.dividerLine} />
+                        <Text style={styles.dividerText}>{t('auth.orSignUpWith', 'o regístrate con')}</Text>
+                        <View style={styles.dividerLine} />
+                    </View>
+
+                    <TouchableOpacity
+                        style={styles.googleButton}
+                        onPress={handleGoogleSignUp}
+                        disabled={loading}
+                        testID="signup-google-button"
+                    >
+                        <Image
+                            source={require('../../assets/googlelogo.png')}
+                            style={{ width: 22, height: 22 }}
+                        />
+                        <Text style={styles.googleButtonText}>
+                            {t('auth.continueWithGoogle', 'Continuar con Google')}
+                        </Text>
+                    </TouchableOpacity>
 
                     <View style={styles.footer}>
                         <TouchableOpacity onPress={() => navigation.navigate('Login')}>

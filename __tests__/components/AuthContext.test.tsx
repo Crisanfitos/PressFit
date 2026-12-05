@@ -87,6 +87,7 @@ describe('AuthContext & AuthProvider', () => {
         (AuthService.signInWithOAuth as jest.Mock).mockReset();
         (AuthService.exchangeCodeForSession as jest.Mock).mockReset();
         (AuthService.setSession as jest.Mock).mockReset();
+        (AuthService.resetPasswordForEmail as jest.Mock).mockReset();
 
         (AuthService.onAuthStateChange as jest.Mock).mockImplementation((cb) => {
             authStateCallback = cb;
@@ -262,6 +263,16 @@ describe('AuthContext & AuthProvider', () => {
             await result.current.signOut();
 
             expect(AuthService.signOut).toHaveBeenCalled();
+        });
+
+        it('should delegate resetPasswordForEmail to AuthService (PF-460)', async () => {
+            (AuthService.resetPasswordForEmail as jest.Mock).mockResolvedValue({ data: null, error: null });
+
+            const { result } = await renderAndWait();
+
+            await result.current.resetPasswordForEmail?.('athlete@pressfit.app');
+
+            expect(AuthService.resetPasswordForEmail).toHaveBeenCalledWith('athlete@pressfit.app');
         });
     });
 

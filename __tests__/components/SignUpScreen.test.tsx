@@ -151,4 +151,16 @@ describe('SignUpScreen Component (RNTL)', () => {
     expect(updatedConfirmPasswordInput.props.textContentType).toBe('password');
     expect(updatedConfirmPasswordInput.props.autoComplete).toBe('password');
   });
+
+  it('triggers Google sign-in from signup-google-button and navigates back from signup-back-button (PF-460)', async () => {
+    const { getByTestId } = await renderSignUpScreen();
+
+    await act(async () => {
+      fireEvent.press(getByTestId('signup-google-button'));
+    });
+    expect(mockAuthContextValue.signInWithGoogle).toHaveBeenCalledTimes(1);
+
+    fireEvent.press(getByTestId('signup-back-button'));
+    expect(mockNavigation.goBack).toHaveBeenCalledTimes(1);
+  });
 });

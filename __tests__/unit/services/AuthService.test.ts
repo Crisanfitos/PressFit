@@ -12,6 +12,7 @@ jest.mock('../../../src/lib/supabase', () => ({
             signInWithOAuth: jest.fn(),
             exchangeCodeForSession: jest.fn(),
             setSession: jest.fn(),
+            resetPasswordForEmail: jest.fn(),
         },
     },
 }));
@@ -159,6 +160,28 @@ describe('AuthService', () => {
             const result = await AuthService.setSession(mockSessionData);
             expect(supabase.auth.setSession).toHaveBeenCalledWith(mockSessionData);
             expect(result).toEqual(mockResult);
+        });
+    });
+
+    describe('resetPasswordForEmail', () => {
+        it('should trim email and return empty error on success (PF-460)', async () => {
+            (supabase.auth.resetPasswordForEmail as jest.Mock).mockResolvedValue({ error: null });
+
+            const result = await AuthService.resetPasswordForEmail('  athlete@pressfit.app  ');
+
+            expect(supabase.auth.resetPasswordForEmail).toHaveBeenCalledWith('athlete@pressfit.app', {
+                redirectTo: 'pressfit://login',
+            });
+            expect(result).toEqual({ data: null, error: null });
+        });
+
+        it('should return error when supabase resetPasswordForEmail fails (PF-460)', async () => {
+            const mockError = { message: 'Rate limit exceeded' };
+            (supabase.auth.resetPasswordForEmail as jest.Mock).mockResolvedValue({ error: mockError });
+
+            const result = await AuthService.resetPasswordForEmail('athlete@pressfit.app');
+
+            expect(result).toEqual({ data: null, error: mockError });
         });
     });
 });

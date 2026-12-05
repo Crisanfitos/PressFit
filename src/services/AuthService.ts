@@ -1,5 +1,7 @@
 import { supabase } from '../lib/supabase';
 import { isE2EMockEnabled, mockStore } from '../lib/e2eMockAdapter';
+import { ServiceResponse } from '../types/models';
+import { LogService } from './LogService';
 
 export const AuthService = {
     async signInWithEmail(email: string, password: string) {
@@ -58,6 +60,23 @@ export const AuthService = {
 
     async setSession(sessionData: { access_token: string; refresh_token: string }) {
         return await supabase.auth.setSession(sessionData);
+    },
+
+    async resetPasswordForEmail(email: string): Promise<ServiceResponse<void>> {
+        try {
+            const trimmedEmail = email.trim();
+            const { error } = await supabase.auth.resetPasswordForEmail(trimmedEmail, {
+                redirectTo: 'pressfit://login',
+            });
+            if (error) {
+                LogService.error('AuthService.resetPasswordForEmail error:', error);
+                return { data: null, error };
+            }
+            return { data: null, error: null };
+        } catch (error) {
+            LogService.error('AuthService.resetPasswordForEmail exception:', error);
+            return { data: null, error };
+        }
     }
 };
 

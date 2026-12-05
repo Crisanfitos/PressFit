@@ -60,7 +60,15 @@
     "confirmPassword": "Confirm Password",
     "confirmPasswordPlaceholder": "Repeat your password",
     "passwordMinLength": "Minimum 6 characters",
-    "alreadyHaveAccount": "Already have an account?"
+    "alreadyHaveAccount": "Already have an account?",
+    "forgotPasswordTitle": "Reset password",
+    "forgotPasswordDescription": "Enter your email address and we will send you a link to reset your password.",
+    "forgotPasswordSubmit": "Send reset link",
+    "forgotPasswordInvalidEmail": "Please enter a valid email address.",
+    "forgotPasswordSuccessTitle": "Email sent",
+    "forgotPasswordSuccessMessage": "If an account exists for this email, you will receive password reset instructions.",
+    "orSignUpWith": "or sign up with",
+    "continueWithGoogle": "Continue with Google"
   },
   "navigation": {
     "semana": "Week",

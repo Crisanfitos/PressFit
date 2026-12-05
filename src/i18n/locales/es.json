@@ -60,7 +60,15 @@
     "confirmPassword": "Confirmar Contraseña",
     "confirmPasswordPlaceholder": "Repite tu contraseña",
     "passwordMinLength": "Mínimo 6 caracteres",
-    "alreadyHaveAccount": "¿Ya tienes una cuenta?"
+    "alreadyHaveAccount": "¿Ya tienes una cuenta?",
+    "forgotPasswordTitle": "Recuperar contraseña",
+    "forgotPasswordDescription": "Introduce tu correo electrónico y te enviaremos un enlace para restablecer tu contraseña.",
+    "forgotPasswordSubmit": "Enviar enlace",
+    "forgotPasswordInvalidEmail": "Por favor introduce un correo electrónico válido.",
+    "forgotPasswordSuccessTitle": "Correo enviado",
+    "forgotPasswordSuccessMessage": "Si existe una cuenta asociada, recibirás instrucciones para restablecer tu contraseña.",
+    "orSignUpWith": "o regístrate con",
+    "continueWithGoogle": "Continuar con Google"
   },
   "navigation": {
     "semana": "Semana",
