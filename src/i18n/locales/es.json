@@ -134,7 +134,10 @@
     "activeTimerWarningTitle": "Cronómetro activo",
     "activeTimerWarningMessage": "Ya tienes un cronómetro de descanso activo en otra serie. Complétalo o deténlo antes de completar una nueva serie.",
     "activeTimerComplete": "Completar descanso",
-    "activeTimerDiscard": "Detener cronómetro"
+    "activeTimerDiscard": "Detener cronómetro",
+    "setActions": "Acciones de serie",
+    "swapExercise": "Intercambiar ejercicio",
+    "exerciseDetail": "Ver detalle del ejercicio"
   },
   "calendar": {
     "today": "Hoy",

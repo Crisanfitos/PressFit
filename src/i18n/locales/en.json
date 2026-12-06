@@ -134,7 +134,10 @@
     "activeTimerWarningTitle": "Active rest timer",
     "activeTimerWarningMessage": "You already have an active rest timer running for another set. Complete or stop it before completing a new set.",
     "activeTimerComplete": "Complete rest",
-    "activeTimerDiscard": "Stop timer"
+    "activeTimerDiscard": "Stop timer",
+    "setActions": "Set actions",
+    "swapExercise": "Swap exercise",
+    "exerciseDetail": "View exercise detail"
   },
   "calendar": {
     "today": "Today",

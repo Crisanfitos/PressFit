@@ -442,6 +442,16 @@ const WorkoutSetRow: React.FC<WorkoutSetRowProps> = ({
                         />
                     </TouchableOpacity>
                 )}
+
+                <TouchableOpacity
+                    testID={`set-actions-button-${setIndex}`}
+                    accessibilityLabel={t('workout.setActions', 'Acciones de serie')}
+                    style={styles.actionsMenuButton}
+                    onPress={handleLongPress}
+                    hitSlop={{ top: 8, bottom: 8, left: 6, right: 8 }}
+                >
+                    <MaterialIcons name="more-vert" size={20} color={colors.textSecondary} />
+                </TouchableOpacity>
             </View>
 
             {/* Set Type Picker Modal */}
@@ -561,6 +571,13 @@ const styles = StyleSheet.create({
         justifyContent: 'center',
         alignItems: 'center',
         borderWidth: 1,
+    },
+    actionsMenuButton: {
+        width: 28,
+        height: 38,
+        marginLeft: 2,
+        justifyContent: 'center',
+        alignItems: 'center',
     },
     timerButton: {
         padding: 4,

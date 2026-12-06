@@ -193,4 +193,24 @@ describe('ExerciseCard & areExerciseCardPropsEqual (RNTL)', () => {
             expect(mockAddSet).not.toHaveBeenCalled();
         });
     });
+
+    it('renders distinct calculate icon, single-line ESTADO column header, and descriptive action a11y labels (PF-469)', async () => {
+        const { getByTestId, getByText, getByLabelText } = await render(
+            <ExerciseCard
+                {...baseProps}
+                onSwapExercise={jest.fn()}
+                onOpenPlateCalculator={jest.fn()}
+            />
+        );
+
+        const calcIcon = getByTestId('plate-calculator-exercise-button-0');
+        expect(calcIcon.props.name).toBe('calculate');
+
+        const statusHeader = getByText('ESTADO');
+        expect(statusHeader.props.numberOfLines).toBe(1);
+
+        expect(getByLabelText('Intercambiar ejercicio')).toBeTruthy();
+        expect(getByLabelText('Ver detalle del ejercicio')).toBeTruthy();
+        expect(getByLabelText('Eliminar Ejercicio')).toBeTruthy();
+    });
 });

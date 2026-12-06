@@ -1,6 +1,7 @@
 import React, { useState, useEffect } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { ThemeColors } from '../../types/theme';
 import { WeightTypeBadge } from '../WeightTypeBadge';
 import { PersonalNoteButton } from '../PersonalNoteButton';
@@ -83,6 +84,7 @@ const ExerciseCardComponent: React.FC<ExerciseCardProps> = ({
     getGhostValue,
     weightUnit: weightUnitProp,
 }) => {
+    const { t } = useTranslation();
     const [activeWeightUnit, setActiveWeightUnit] = useState<WeightUnit>(weightUnitProp || 'kg');
 
     useEffect(() => {
@@ -165,6 +167,7 @@ const ExerciseCardComponent: React.FC<ExerciseCardProps> = ({
                         {onSwapExercise && (
                             <TouchableOpacity
                                 testID={`swap-exercise-button-${index}`}
+                                accessibilityLabel={t('workout.swapExercise', 'Intercambiar ejercicio')}
                                 style={[
                                     styles.actionButton,
                                     {
@@ -198,13 +201,14 @@ const ExerciseCardComponent: React.FC<ExerciseCardProps> = ({
                             >
                                 <MaterialIcons
                                     testID={`plate-calculator-exercise-button-${index}`}
-                                    name="fitness-center"
+                                    name="calculate"
                                     size={20}
                                     color={colors.primary}
                                 />
                             </TouchableOpacity>
                         )}
                         <TouchableOpacity
+                            accessibilityLabel={t('workout.exerciseDetail', 'Ver detalle del ejercicio')}
                             style={[
                                 styles.actionButton,
                                 {
@@ -220,6 +224,7 @@ const ExerciseCardComponent: React.FC<ExerciseCardProps> = ({
                         {isStructureEditable && (
                             <TouchableOpacity
                                 testID={`delete-exercise-button-${index}`}
+                                accessibilityLabel={t('workout.deleteExercise', 'Eliminar Ejercicio')}
                                 style={[styles.actionButton, { backgroundColor: colors.surfaceContainerLow || colors.surface, borderColor: '#fee2e2' }]}
                                 onPress={() => onDeleteExercise(exercise.id, exercise.titulo, exercise.routine_exercise_id)}
                                 hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
@@ -261,8 +266,13 @@ const ExerciseCardComponent: React.FC<ExerciseCardProps> = ({
                         <View style={[styles.inputGroup, { maxWidth: 60 }]}>
                             <Text style={[styles.referenceText, { color: colors.primary }]}>RPE</Text>
                         </View>
-                        <View style={{ width: 44, alignItems: 'center' }}>
-                            <Text style={[styles.columnHeaderText, { color: colors.onSurfaceVariant || colors.textSecondary }]}>
+                        <View style={{ width: navMode !== 'edit' ? 72 : 52, alignItems: 'center' }}>
+                            <Text
+                                numberOfLines={1}
+                                adjustsFontSizeToFit
+                                minimumFontScale={0.85}
+                                style={[styles.columnHeaderText, { color: colors.onSurfaceVariant || colors.textSecondary }]}
+                            >
                                 ESTADO
                             </Text>
                         </View>
