@@ -14,7 +14,9 @@ import { useTranslation } from 'react-i18next';
 import { AuthContext } from '../context/AuthContext';
 import { AlertContext } from '../context/AlertContext';
 import { useTheme } from '../context/ThemeContext';
+import { getContrastOnPrimary } from '../theme/colors';
 import { AnalyticsService } from '../services/AnalyticsService';
+import { HistoryService } from '../services/HistoryService';
 import { LogService } from '../services/LogService';
 import { RoutineService } from '../services/RoutineService';
 import { ExerciseService } from '../services/ExerciseService';
@@ -33,6 +35,7 @@ import {
     formatLocalDateKey,
     getStartOfWeek,
     getEndOfWeek,
+    parseDateKeyAsLocalDate,
 } from '../utils/dateUtils';
 import {
     assessMuscleHypertrophy,
@@ -59,6 +62,7 @@ export const HypertrophyVolumeScreen: React.FC<HypertrophyVolumeScreenProps> = (
     const [refreshing, setRefreshing] = useState<boolean>(false);
     const [summary, setSummary] = useState<EffectiveSetsSummary | null>(null);
     const [showLegend, setShowLegend] = useState<boolean>(false);
+    const [lastRecordedDate, setLastRecordedDate] = useState<string | null>(null);
     const [rebalanceVisible, setRebalanceVisible] = useState<boolean>(false);
     const [rebalanceLoading, setRebalanceLoading] = useState<boolean>(false);
     const [rebalanceSaving, setRebalanceSaving] = useState<boolean>(false);
@@ -133,6 +137,30 @@ export const HypertrophyVolumeScreen: React.FC<HypertrophyVolumeScreenProps> = (
         setLoading(true);
         fetchVolumeData();
     }, [fetchVolumeData]);
+
+    useEffect(() => {
+        if (!user?.id || typeof HistoryService.getLastCompletedWorkoutDate !== 'function') return;
+        HistoryService.getLastCompletedWorkoutDate(user.id)
+            .then((res) => {
+                if (res?.data) setLastRecordedDate(res.data);
+            })
+            .catch(() => {});
+    }, [user?.id]);
+
+    const handleGoToRoutine = useCallback(() => {
+        const parent = navigation.getParent?.();
+        if (parent) {
+            parent.navigate('Semana');
+        } else {
+            navigation.navigate('Semana');
+        }
+    }, [navigation]);
+
+    const handleJumpToLastWeek = useCallback(() => {
+        if (lastRecordedDate) {
+            setReferenceDate(parseDateKeyAsLocalDate(lastRecordedDate));
+        }
+    }, [lastRecordedDate]);
 
     const handleRefresh = useCallback(() => {
         setRefreshing(true);
@@ -440,15 +468,49 @@ export const HypertrophyVolumeScreen: React.FC<HypertrophyVolumeScreenProps> = (
                     fontWeight: '600',
                     color: colors.text,
                 },
+                legendOverlay: {
+                    position: 'absolute',
+                    top: 60,
+                    left: 0,
+                    right: 0,
+                    bottom: 0,
+                    backgroundColor: 'rgba(0, 0, 0, 0.55)',
+                    zIndex: 50,
+                    paddingHorizontal: 16,
+                    paddingTop: 16,
+                    justifyContent: 'flex-start',
+                },
+                legendOverlayDismiss: {
+                    flex: 1,
+                },
                 legendContent: {
                     backgroundColor: colors.surface,
-                    marginHorizontal: 16,
-                    marginTop: -8,
-                    marginBottom: 16,
-                    padding: 14,
-                    borderRadius: 12,
+                    padding: 16,
+                    borderRadius: 16,
                     borderWidth: 1,
                     borderColor: colors.border,
+                    shadowColor: '#000',
+                    shadowOffset: { width: 0, height: 6 },
+                    shadowOpacity: 0.25,
+                    shadowRadius: 12,
+                    elevation: 10,
+                },
+                legendModalHeader: {
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    marginBottom: 12,
+                },
+                legendModalTitle: {
+                    fontSize: 15,
+                    fontWeight: '700',
+                    color: colors.text,
+                    flex: 1,
+                    marginRight: 8,
+                },
+                legendCloseButton: {
+                    padding: 4,
+                    borderRadius: 8,
                 },
                 legendRow: {
                     flexDirection: 'row',
@@ -499,6 +561,40 @@ export const HypertrophyVolumeScreen: React.FC<HypertrophyVolumeScreenProps> = (
                     color: colors.textSecondary,
                     textAlign: 'center',
                     lineHeight: 20,
+                    marginBottom: 20,
+                },
+                emptyPrimaryCta: {
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: colors.primary,
+                    paddingVertical: 12,
+                    paddingHorizontal: 18,
+                    borderRadius: 12,
+                    gap: 8,
+                    marginBottom: 10,
+                },
+                emptyPrimaryCtaText: {
+                    color: getContrastOnPrimary(colors),
+                    fontSize: 14,
+                    fontWeight: '700',
+                },
+                emptySecondaryCta: {
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'center',
+                    backgroundColor: colors.surface,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    paddingVertical: 11,
+                    paddingHorizontal: 16,
+                    borderRadius: 12,
+                    gap: 8,
+                },
+                emptySecondaryCtaText: {
+                    color: colors.text,
+                    fontSize: 14,
+                    fontWeight: '600',
                 },
                 loadingContainer: {
                     padding: 40,
@@ -518,7 +614,7 @@ export const HypertrophyVolumeScreen: React.FC<HypertrophyVolumeScreenProps> = (
                     gap: 8,
                 },
                 rebalanceCtaText: {
-                    color: '#FFFFFF',
+                    color: getContrastOnPrimary(colors),
                     fontSize: 14,
                     fontWeight: '700',
                 },
@@ -698,89 +794,12 @@ export const HypertrophyVolumeScreen: React.FC<HypertrophyVolumeScreenProps> = (
                             onPress={handleAdjustVolume}
                             testID="hypertrophy-rebalance-button"
                         >
-                            <MaterialIcons name="auto-fix-high" size={18} color="#FFFFFF" />
+                            <MaterialIcons name="auto-fix-high" size={18} color={getContrastOnPrimary(colors)} />
                             <Text style={styles.rebalanceCtaText}>
                                 {t('rebalance.openButton', 'Planificar ajuste de rutina activa')}
                             </Text>
                         </TouchableOpacity>
                     </>
-                )}
-
-                {/* Scientific Legend */}
-                {showLegend && (
-                    <View style={styles.legendContent} testID="hypertrophy-legend-card">
-                        <View style={styles.legendRow}>
-                            <View style={[styles.legendDot, { backgroundColor: '#64748B' }]} />
-                            <View style={styles.legendTextContainer}>
-                                <Text style={styles.legendTerm}>
-                                    {t(
-                                        'progress.hypertrophyMVTerm',
-                                        'MV - Volumen de Mantenimiento'
-                                    )}
-                                </Text>
-                                <Text style={styles.legendDesc}>
-                                    {t(
-                                        'progress.hypertrophyMVDesc',
-                                        'Mínimo para mantener la masa muscular actual.'
-                                    )}
-                                </Text>
-                            </View>
-                        </View>
-
-                        <View style={styles.legendRow}>
-                            <View style={[styles.legendDot, { backgroundColor: '#3B82F6' }]} />
-                            <View style={styles.legendTextContainer}>
-                                <Text style={styles.legendTerm}>
-                                    {t(
-                                        'progress.hypertrophyMEVTerm',
-                                        'MEV - Volumen Mínimo Efectivo'
-                                    )}
-                                </Text>
-                                <Text style={styles.legendDesc}>
-                                    {t(
-                                        'progress.hypertrophyMEVDesc',
-                                        'Volumen mínimo para inducir ganancias musculares.'
-                                    )}
-                                </Text>
-                            </View>
-                        </View>
-
-                        <View style={styles.legendRow}>
-                            <View style={[styles.legendDot, { backgroundColor: '#10B981' }]} />
-                            <View style={styles.legendTextContainer}>
-                                <Text style={styles.legendTerm}>
-                                    {t(
-                                        'progress.hypertrophyMAVTerm',
-                                        'MAV - Volumen Máximo Adaptativo'
-                                    )}
-                                </Text>
-                                <Text style={styles.legendDesc}>
-                                    {t(
-                                        'progress.hypertrophyMAVDesc',
-                                        'Rango óptimo para maximizar el crecimiento muscular.'
-                                    )}
-                                </Text>
-                            </View>
-                        </View>
-
-                        <View style={styles.legendRow}>
-                            <View style={[styles.legendDot, { backgroundColor: '#EF4444' }]} />
-                            <View style={styles.legendTextContainer}>
-                                <Text style={styles.legendTerm}>
-                                    {t(
-                                        'progress.hypertrophyMRVTerm',
-                                        'MRV - Volumen Máximo Recuperable'
-                                    )}
-                                </Text>
-                                <Text style={styles.legendDesc}>
-                                    {t(
-                                        'progress.hypertrophyMRVDesc',
-                                        'Límite de recuperación. Superarlo produce sobreentrenamiento.'
-                                    )}
-                                </Text>
-                            </View>
-                        </View>
-                    </View>
                 )}
 
                 {/* Content / Muscle Bars */}
@@ -800,6 +819,32 @@ export const HypertrophyVolumeScreen: React.FC<HypertrophyVolumeScreenProps> = (
                                 'Completa entrenamientos para comparar tu volumen frente a los umbrales científicos de hipertrofia.'
                             )}
                         </Text>
+                        {lastRecordedDate && (
+                            <TouchableOpacity
+                                testID="hypertrophy-jump-last-week"
+                                style={styles.emptyPrimaryCta}
+                                onPress={handleJumpToLastWeek}
+                            >
+                                <MaterialIcons name="history" size={18} color={getContrastOnPrimary(colors)} />
+                                <Text style={styles.emptyPrimaryCtaText}>
+                                    {t('progress.goToLastRecordedWeek', 'Ir a la última semana con registros')}
+                                </Text>
+                            </TouchableOpacity>
+                        )}
+                        <TouchableOpacity
+                            testID="hypertrophy-go-to-routine-cta"
+                            style={lastRecordedDate ? styles.emptySecondaryCta : styles.emptyPrimaryCta}
+                            onPress={handleGoToRoutine}
+                        >
+                            <MaterialIcons
+                                name="fitness-center"
+                                size={18}
+                                color={lastRecordedDate ? colors.primary : getContrastOnPrimary(colors)}
+                            />
+                            <Text style={lastRecordedDate ? styles.emptySecondaryCtaText : styles.emptyPrimaryCtaText}>
+                                {t('progress.goToRoutine', 'Ir a mi rutina')}
+                            </Text>
+                        </TouchableOpacity>
                     </View>
                 ) : (
                     <View style={styles.listSection} testID="hypertrophy-muscles-list">
@@ -813,6 +858,80 @@ export const HypertrophyVolumeScreen: React.FC<HypertrophyVolumeScreenProps> = (
                     </View>
                 )}
             </ScrollView>
+
+            {/* Floating Scientific Legend Overlay (keeps header info button interactive) */}
+            {showLegend && (
+                <View style={styles.legendOverlay}>
+                    <View style={styles.legendContent} testID="hypertrophy-legend-card">
+                        <View style={styles.legendModalHeader}>
+                            <Text style={styles.legendModalTitle}>
+                                {t('progress.hypertrophyLegendTitle', 'Umbrales Científicos de Volumen (Israetel / RP)')}
+                            </Text>
+                            <TouchableOpacity
+                                testID="hypertrophy-legend-close-button"
+                                style={styles.legendCloseButton}
+                                onPress={() => setShowLegend(false)}
+                                accessibilityLabel={t('common.close', 'Cerrar')}
+                            >
+                                <MaterialIcons name="close" size={20} color={colors.textSecondary} />
+                            </TouchableOpacity>
+                        </View>
+
+                        <View style={styles.legendRow}>
+                            <View style={[styles.legendDot, { backgroundColor: '#64748B' }]} />
+                            <View style={styles.legendTextContainer}>
+                                <Text style={styles.legendTerm}>
+                                    {t('progress.hypertrophyMVTerm', 'MV - Volumen de Mantenimiento')}
+                                </Text>
+                                <Text style={styles.legendDesc}>
+                                    {t('progress.hypertrophyMVDesc', 'Mínimo para mantener la masa muscular actual.')}
+                                </Text>
+                            </View>
+                        </View>
+
+                        <View style={styles.legendRow}>
+                            <View style={[styles.legendDot, { backgroundColor: '#3B82F6' }]} />
+                            <View style={styles.legendTextContainer}>
+                                <Text style={styles.legendTerm}>
+                                    {t('progress.hypertrophyMEVTerm', 'MEV - Volumen Mínimo Efectivo')}
+                                </Text>
+                                <Text style={styles.legendDesc}>
+                                    {t('progress.hypertrophyMEVDesc', 'Volumen mínimo para inducir ganancias musculares.')}
+                                </Text>
+                            </View>
+                        </View>
+
+                        <View style={styles.legendRow}>
+                            <View style={[styles.legendDot, { backgroundColor: '#10B981' }]} />
+                            <View style={styles.legendTextContainer}>
+                                <Text style={styles.legendTerm}>
+                                    {t('progress.hypertrophyMAVTerm', 'MAV - Volumen Máximo Adaptativo')}
+                                </Text>
+                                <Text style={styles.legendDesc}>
+                                    {t('progress.hypertrophyMAVDesc', 'Rango óptimo para maximizar el crecimiento muscular.')}
+                                </Text>
+                            </View>
+                        </View>
+
+                        <View style={styles.legendRow}>
+                            <View style={[styles.legendDot, { backgroundColor: '#EF4444' }]} />
+                            <View style={styles.legendTextContainer}>
+                                <Text style={styles.legendTerm}>
+                                    {t('progress.hypertrophyMRVTerm', 'MRV - Volumen Máximo Recuperable')}
+                                </Text>
+                                <Text style={styles.legendDesc}>
+                                    {t('progress.hypertrophyMRVDesc', 'Límite de recuperación. Superarlo produce sobreentrenamiento.')}
+                                </Text>
+                            </View>
+                        </View>
+                    </View>
+                    <TouchableOpacity
+                        style={styles.legendOverlayDismiss}
+                        activeOpacity={1}
+                        onPress={() => setShowLegend(false)}
+                    />
+                </View>
+            )}
 
             <RoutineRebalanceModal
                 visible={rebalanceVisible}

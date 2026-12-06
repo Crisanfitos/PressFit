@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { render, fireEvent } from '@testing-library/react-native';
 import WeeklyProgressScreen from '../../src/screens/WeeklyProgressScreen';
 import { useProgressController } from '../../src/controllers/useProgressController';
 import { AuthContext } from '../../src/context/AuthContext';
@@ -33,5 +33,36 @@ describe('WeeklyProgressScreen Component (RNTL)', () => {
         );
 
         expect(getByText('Progreso Semanal')).toBeTruthy();
+    });
+
+    it('renders week navigation and actionable empty state CTAs (PF-474)', async () => {
+        const mockFetchByDate = jest.fn();
+        mockUseProgressController.mockReturnValue({
+            dailyStats: null,
+            weeklyStats: [],
+            lastCompletedDate: '2026-11-10',
+            loading: false,
+            fetchDailyProgress: jest.fn(),
+            fetchWeeklyProgress: jest.fn(),
+            fetchWeeklyProgressByDate: mockFetchByDate,
+            fetchLastCompletedDate: jest.fn(),
+            fetchMonthlyProgress: jest.fn(),
+        } as any);
+
+        const { getByTestId } = await render(
+            <AuthContext.Provider value={{ user: { id: 'u1' } } as any}>
+                <WeeklyProgressScreen navigation={mockNavigation} />
+            </AuthContext.Provider>
+        );
+
+        expect(getByTestId('weekly-progress-selector')).toBeTruthy();
+        await fireEvent.press(getByTestId('weekly-progress-prev-week'));
+        expect(mockFetchByDate).toHaveBeenCalledTimes(2);
+
+        await fireEvent.press(getByTestId('weekly-progress-go-to-routine-cta'));
+        expect(mockNavigation.navigate).toHaveBeenCalledWith('Semana');
+
+        await fireEvent.press(getByTestId('weekly-progress-jump-last-session'));
+        expect(mockFetchByDate).toHaveBeenCalledTimes(3);
     });
 });

@@ -3,26 +3,31 @@ import { render, fireEvent, act } from '@testing-library/react-native';
 import { View, Text, TouchableOpacity } from 'react-native';
 import WeightChart from '../../src/components/WeightChart';
 
+let lastCapturedLineChartProps: any = null;
+
 jest.mock('react-native-gifted-charts', () => {
     const mockReact = require('react');
     const { View: mockView, Text: mockText, TouchableOpacity: mockTouch } = require('react-native');
     return {
-        LineChart: (props: any) => mockReact.createElement(
-            mockView,
-            { testID: 'line-chart-mock' },
-            mockReact.createElement(mockText, null, `Points: ${props.data?.length || 0}`),
-            ...(props.data || []).map((pt: any, idx: number) =>
-                mockReact.createElement(
-                    mockTouch,
-                    {
-                        key: pt.id || idx,
-                        testID: `weight-chart-point-${pt.id || idx}`,
-                        onPress: pt.onPress,
-                    },
-                    mockReact.createElement(mockText, null, `${pt.value} kg`)
+        LineChart: (props: any) => {
+            lastCapturedLineChartProps = props;
+            return mockReact.createElement(
+                mockView,
+                { testID: 'line-chart-mock' },
+                mockReact.createElement(mockText, null, `Points: ${props.data?.length || 0}`),
+                ...(props.data || []).map((pt: any, idx: number) =>
+                    mockReact.createElement(
+                        mockTouch,
+                        {
+                            key: pt.id || idx,
+                            testID: `weight-chart-point-${pt.id || idx}`,
+                            onPress: pt.onPress,
+                        },
+                        mockReact.createElement(mockText, null, `${pt.value} kg`)
+                    )
                 )
-            )
-        ),
+            );
+        },
     };
 });
 
@@ -105,5 +110,29 @@ describe('WeightChart Component (RNTL)', () => {
 
         // Tooltip should be hidden again
         expect(queryByTestId('weight-chart-selected-tooltip')).toBeNull();
+    });
+
+    it('passes safe right-edge spacing, wider yAxisLabelWidth, and measured chart width to avoid label clipping (PF-474)', async () => {
+        lastCapturedLineChartProps = null;
+        const mockData = [
+            { id: 'w1', peso: 78.5, created_at: '2026-10-15T10:00:00Z' },
+            { id: 'w2', peso: 82.5, created_at: '2026-11-11T10:00:00Z' },
+        ];
+
+        const { getByTestId } = await render(
+            <WeightChart data={mockData} colors={mockColors} />
+        );
+
+        await act(async () => {
+            fireEvent(getByTestId('weight-chart-container'), 'layout', {
+                nativeEvent: { layout: { width: 340, height: 300, x: 0, y: 0 } },
+            });
+        });
+
+        expect(lastCapturedLineChartProps).toBeTruthy();
+        expect(lastCapturedLineChartProps.yAxisLabelWidth).toBeGreaterThanOrEqual(44);
+        expect(lastCapturedLineChartProps.endSpacing).toBeGreaterThanOrEqual(36);
+        expect(lastCapturedLineChartProps.width).toBeGreaterThan(0);
+        expect(lastCapturedLineChartProps.adjustToWidth).toBe(true);
     });
 });

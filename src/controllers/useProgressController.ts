@@ -34,6 +34,7 @@ export const useProgressController = (userId: string | undefined) => {
     const [dailyStats, setDailyStats] = useState<DailyStats | null>(null);
     const [weeklyStats, setWeeklyStats] = useState<any[] | null>(null);
     const [completedSessions, setCompletedSessions] = useState<any[] | null>(null);
+    const [lastCompletedDate, setLastCompletedDate] = useState<string | null>(null);
     const [monthlyStats, setMonthlyStats] = useState<any[] | null>(null);
     const [processedMonthlyData, setProcessedMonthlyData] = useState<ProcessedMonthlyData | null>(null);
     const [progressPhotos, setProgressPhotos] = useState<any[]>([]);
@@ -77,6 +78,29 @@ export const useProgressController = (userId: string | undefined) => {
             LogService.error('Error fetching weekly progress:', error);
         } finally {
             setLoading(false);
+        }
+    }, [userId]);
+
+    const fetchWeeklyProgressByDate = useCallback(async (referenceDate: Date = new Date()) => {
+        if (!userId) return;
+        setLoading(true);
+        try {
+            const { data } = await HistoryService.getWeeklyProgress(userId, referenceDate);
+            setWeeklyStats(data || []);
+        } catch (error) {
+            LogService.error('Error fetching weekly progress by date:', error);
+        } finally {
+            setLoading(false);
+        }
+    }, [userId]);
+
+    const fetchLastCompletedDate = useCallback(async () => {
+        if (!userId || typeof HistoryService.getLastCompletedWorkoutDate !== 'function') return;
+        try {
+            const { data } = await HistoryService.getLastCompletedWorkoutDate(userId);
+            setLastCompletedDate(data || null);
+        } catch (error) {
+            LogService.error('Error fetching last completed workout date:', error);
         }
     }, [userId]);
 
@@ -263,12 +287,15 @@ export const useProgressController = (userId: string | undefined) => {
         dailyStats,
         weeklyStats,
         completedSessions,
+        lastCompletedDate,
         monthlyStats,
         processedMonthlyData,
         progressPhotos,
         exerciseHistory,
         fetchDailyProgress,
         fetchWeeklyProgress,
+        fetchWeeklyProgressByDate,
+        fetchLastCompletedDate,
         fetchCompletedSessions,
         fetchMonthlyProgress,
         fetchMonthlyProgressByDate,

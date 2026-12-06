@@ -1,5 +1,5 @@
 import React from 'react';
-import { render } from '@testing-library/react-native';
+import { render, fireEvent } from '@testing-library/react-native';
 import DailyProgressScreen from '../../src/screens/DailyProgressScreen';
 import { useProgressController } from '../../src/controllers/useProgressController';
 import { AuthContext } from '../../src/context/AuthContext';
@@ -92,5 +92,36 @@ describe('DailyProgressScreen Component (RNTL)', () => {
         expect(getByText('Sets')).toBeTruthy();
         expect(getByText('Minutes')).toBeTruthy();
         expect(getByText('Total Weight')).toBeTruthy();
+    });
+
+    it('renders day selector and empty state CTAs including jump to last session (PF-474)', async () => {
+        const mockFetchDaily = jest.fn();
+        mockUseProgressController.mockReturnValue({
+            dailyStats: null,
+            weeklyStats: null,
+            lastCompletedDate: '2026-11-10',
+            monthlyStats: null,
+            loading: false,
+            fetchDailyProgress: mockFetchDaily,
+            fetchWeeklyProgress: jest.fn(),
+            fetchMonthlyProgress: jest.fn(),
+            fetchLastCompletedDate: jest.fn(),
+        } as any);
+
+        const { getByTestId } = await render(
+            <AuthContext.Provider value={{ user: { id: 'u1' } } as any}>
+                <DailyProgressScreen navigation={mockNavigation} />
+            </AuthContext.Provider>
+        );
+
+        expect(getByTestId('daily-progress-selector')).toBeTruthy();
+        await fireEvent.press(getByTestId('daily-progress-prev-day'));
+        expect(mockFetchDaily).toHaveBeenCalledTimes(2);
+
+        await fireEvent.press(getByTestId('daily-progress-go-to-routine-cta'));
+        expect(mockNavigation.navigate).toHaveBeenCalledWith('Semana');
+
+        await fireEvent.press(getByTestId('daily-progress-jump-last-session'));
+        expect(mockFetchDaily).toHaveBeenCalledTimes(3);
     });
 });
