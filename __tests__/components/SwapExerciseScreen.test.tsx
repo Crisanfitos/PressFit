@@ -264,4 +264,57 @@ describe('SwapExerciseScreen Component (RNTL) (PF-310)', () => {
             expect(mockNavigation.goBack).toHaveBeenCalledTimes(1);
         });
     });
+
+    it('resolves oldExercise muscle from musculos_primarios, prioritizes same-muscle candidates first, and renders same-muscle badge (PF-468)', async () => {
+        mockUseExerciseController.mockReturnValue({
+            exercises: [
+                { id: 'ex-back', titulo: 'Abdominales en Polea', musculos_primarios: ['Abdomen'], dificultad: 'Fácil' },
+                { id: 'ex-chest', titulo: 'Press Declinado', musculos_primarios: ['Pecho'], dificultad: 'Media' },
+            ],
+            loading: false,
+            searchQuery: '',
+            filters: { primaryMuscle: null, secondaryMuscle: null, category: null, difficulty: null },
+            filterOptions: {
+                primaryMuscles: ['Pecho', 'Abdomen'],
+                secondaryMuscles: [],
+                categories: [],
+                difficulties: [],
+                equipments: [],
+            },
+            setSearchQuery: jest.fn(),
+            setFilter: jest.fn(),
+            clearFilter: jest.fn(),
+            clearAllFilters: jest.fn(),
+            hasActiveFilters: false,
+            refetchExercises: jest.fn(),
+        } as any);
+
+        const routeWithoutGrupoMuscular = {
+            params: {
+                workoutId: 'w-100',
+                routineDayId: 'rd-100',
+                oldExercise: {
+                    id: 'ex-old',
+                    titulo: 'Press Banca Plano',
+                    routine_exercise_id: 're-100',
+                    target_sets: 3,
+                    musculos_primarios: ['Pecho'],
+                    sets: [{ id: 's-1' }],
+                },
+            },
+        } as any;
+
+        const { getByTestId, queryByTestId, getAllByTestId, getByText, queryByText } = await render(
+            <SwapExerciseScreen navigation={mockNavigation} route={routeWithoutGrupoMuscular} />
+        );
+
+        expect(queryByText('Sin grupo especificado')).toBeNull();
+        expect(getByText('Mismo músculo')).toBeTruthy();
+        expect(getByTestId('same-muscle-badge-ex-chest')).toBeTruthy();
+        expect(queryByTestId('same-muscle-badge-ex-back')).toBeNull();
+
+        const candidateCards = getAllByTestId(/^swap-candidate-/);
+        expect(candidateCards[0].props.testID).toBe('swap-candidate-ex-chest');
+        expect(candidateCards[1].props.testID).toBe('swap-candidate-ex-back');
+    });
 });

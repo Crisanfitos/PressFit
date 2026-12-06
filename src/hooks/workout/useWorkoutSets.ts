@@ -7,6 +7,7 @@ import { HapticService } from '../../services/HapticService';
 import { TipoPeso, SetType } from '../../types/setTypes';
 import { validateRpe } from '../../utils/rpeValidation';
 import { checkSetLimits } from '../../utils/setLimits';
+import { resolvePrimaryMuscle } from '../../utils/exerciseMuscleUtils';
 import { RoutineDay, ScheduledExercise, Serie } from '../../types/models';
 
 export interface Set {
@@ -143,6 +144,7 @@ export const useWorkoutSets = ({
                         titulo: (ex.ejercicio as any)?.titulo || ex.ejercicio?.nombre || 'Ejercicio',
                         id: ex.ejercicio?.id || ex.ejercicio_id,
                         routine_exercise_id: ex.id,
+                        grupo_muscular: resolvePrimaryMuscle(ex.ejercicio as any) || (ex.ejercicio as any)?.grupo_muscular,
                         target_sets: 3,
                         sets: (ex.series || []).map((s: Serie) => ({
                             ...s,
@@ -179,6 +181,7 @@ export const useWorkoutSets = ({
                             titulo: (re.ejercicio as any)?.titulo || re.ejercicio?.nombre || 'Ejercicio',
                             id: re.ejercicio?.id || re.ejercicio_id,
                             routine_exercise_id: re.id,
+                            grupo_muscular: resolvePrimaryMuscle(re.ejercicio as any) || (re.ejercicio as any)?.grupo_muscular,
                             target_sets: 3,
                             sets: setsToUse,
                             is_routine: true,

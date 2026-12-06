@@ -12,6 +12,7 @@ import { Exercise } from '../../controllers/useExerciseController';
 import { OldExerciseData } from '../../controllers/useSwapExerciseController';
 import { styles } from './swapExerciseStyles';
 import { getContrastOnPrimary } from '../../theme/colors';
+import { resolvePrimaryMuscle } from '../../utils/exerciseMuscleUtils';
 
 export interface SwapExerciseStep2Props {
     colors: any;
@@ -69,7 +70,7 @@ export const SwapExerciseStep2: React.FC<SwapExerciseStep2Props> = ({
                         {oldExercise?.titulo}
                     </Text>
                     <Text style={[styles.compareCardSubtitle, { color: colors.textSecondary }]}>
-                        {oldExercise?.grupo_muscular || t('swapExercise.generalMuscle', 'General')}
+                        {resolvePrimaryMuscle(oldExercise) || t('swapExercise.generalMuscle', 'General')}
                     </Text>
                     <View style={[styles.compareDivider, { backgroundColor: colors.border }]} />
                     <Text style={[styles.compareCardInfo, { color: colors.textSecondary }]}>
@@ -93,11 +94,8 @@ export const SwapExerciseStep2: React.FC<SwapExerciseStep2Props> = ({
                         {selectedCandidate?.titulo}
                     </Text>
                     <Text style={[styles.compareCardSubtitle, { color: colors.textSecondary }]}>
-                        {selectedCandidate?.musculos_primarios
-                            ? Array.isArray(selectedCandidate.musculos_primarios)
-                                ? selectedCandidate.musculos_primarios.join(', ')
-                                : selectedCandidate.musculos_primarios
-                            : t('swapExercise.generalMuscle', 'General')}
+                        {resolvePrimaryMuscle(selectedCandidate as any) ||
+                            t('swapExercise.generalMuscle', 'General')}
                     </Text>
                     <View style={[styles.compareDivider, { backgroundColor: colors.border }]} />
                     <Text style={[styles.compareCardInfo, { color: colors.textSecondary }]}>

@@ -14,6 +14,7 @@ import { Exercise, FilterKey } from '../../controllers/useExerciseController';
 import { OldExerciseData } from '../../controllers/useSwapExerciseController';
 import { styles } from './swapExerciseStyles';
 import { getContrastOnPrimary } from '../../theme/colors';
+import { resolvePrimaryMuscle, hasMatchingMuscle } from '../../utils/exerciseMuscleUtils';
 
 export interface SwapExerciseStep1Props {
     colors: any;
@@ -35,6 +36,7 @@ interface SwapCandidateItemProps {
     item: Exercise;
     isCurrent: boolean;
     isSelected: boolean;
+    sameMuscle: boolean;
     onSelect: (item: Exercise) => void;
     colors: any;
     t: any;
@@ -44,6 +46,7 @@ const SwapCandidateItem = React.memo<SwapCandidateItemProps>(({
     item,
     isCurrent,
     isSelected,
+    sameMuscle,
     onSelect,
     colors,
     t,
@@ -76,34 +79,43 @@ const SwapCandidateItem = React.memo<SwapCandidateItemProps>(({
                     </Text>
                     <Text style={[styles.candidateSubtitle, { color: colors.textSecondary }]}>
                         {[
-                            item.musculos_primarios
-                                ? Array.isArray(item.musculos_primarios)
-                                    ? item.musculos_primarios.join(', ')
-                                    : item.musculos_primarios
-                                : item.grupo_muscular || t('swapExercise.generalMuscle', 'General'),
+                            resolvePrimaryMuscle(item as any) ||
+                                t('swapExercise.generalMuscle', 'General'),
                             item.equipamiento,
                         ].filter(Boolean).join(' • ')}
                     </Text>
                 </View>
-                {isCurrent ? (
-                    <View style={[styles.badge, { backgroundColor: colors.border }]}>
-                        <Text style={[styles.badgeText, { color: colors.textSecondary }]}>
-                            {t('swapExercise.currentBadge', 'Actual')}
-                        </Text>
-                    </View>
-                ) : (
-                    <View
-                        style={[
-                            styles.radioCircle,
-                            {
-                                borderColor: isSelected ? colors.primary : colors.border,
-                                backgroundColor: isSelected ? colors.primary : 'transparent',
-                            },
-                        ]}
-                    >
-                        {isSelected && <MaterialIcons name="check" size={14} color="#ffffff" />}
-                    </View>
-                )}
+                <View style={{ flexDirection: 'row', alignItems: 'center' }}>
+                    {!isCurrent && sameMuscle && (
+                        <View
+                            testID={`same-muscle-badge-${item.id}`}
+                            style={[styles.badge, { backgroundColor: `${colors.primary}1A` }]}
+                        >
+                            <Text style={[styles.badgeText, { color: colors.primary }]}>
+                                {t('swapExercise.sameMuscleBadge', 'Mismo músculo')}
+                            </Text>
+                        </View>
+                    )}
+                    {isCurrent ? (
+                        <View style={[styles.badge, { backgroundColor: colors.border }]}>
+                            <Text style={[styles.badgeText, { color: colors.textSecondary }]}>
+                                {t('swapExercise.currentBadge', 'Actual')}
+                            </Text>
+                        </View>
+                    ) : (
+                        <View
+                            style={[
+                                styles.radioCircle,
+                                {
+                                    borderColor: isSelected ? colors.primary : colors.border,
+                                    backgroundColor: isSelected ? colors.primary : 'transparent',
+                                },
+                            ]}
+                        >
+                            {isSelected && <MaterialIcons name="check" size={14} color="#ffffff" />}
+                        </View>
+                    )}
+                </View>
             </View>
         </TouchableOpacity>
     );
@@ -127,18 +139,29 @@ export const SwapExerciseStep1: React.FC<SwapExerciseStep1Props> = ({
 }) => {
     const { t } = useTranslation();
 
+    const oldPrimaryMuscle = resolvePrimaryMuscle(oldExercise);
+
     const renderCandidateItem = useCallback(
-        ({ item }: { item: Exercise }) => (
-            <SwapCandidateItem
-                item={item}
-                isCurrent={item.id === oldExercise?.id}
-                isSelected={selectedCandidate?.id === item.id}
-                onSelect={handleSelectExercise}
-                colors={colors}
-                t={t}
-            />
-        ),
-        [oldExercise?.id, selectedCandidate?.id, handleSelectExercise, colors, t]
+        ({ item }: { item: Exercise }) => {
+            const isCurrent = item.id === oldExercise?.id;
+            const candidateMuscle =
+                resolvePrimaryMuscle(item as any) || item.musculos_primarios;
+            const sameMuscle = Boolean(
+                oldPrimaryMuscle && hasMatchingMuscle(oldPrimaryMuscle, candidateMuscle)
+            );
+            return (
+                <SwapCandidateItem
+                    item={item}
+                    isCurrent={isCurrent}
+                    isSelected={selectedCandidate?.id === item.id}
+                    sameMuscle={sameMuscle}
+                    onSelect={handleSelectExercise}
+                    colors={colors}
+                    t={t}
+                />
+            );
+        },
+        [oldExercise?.id, oldPrimaryMuscle, selectedCandidate?.id, handleSelectExercise, colors, t]
     );
 
     const getItemLayout = useCallback((_: any, index: number) => ({

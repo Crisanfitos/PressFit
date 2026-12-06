@@ -11,6 +11,7 @@ import {
     PostgrestError,
 } from '../types/models';
 import { LogService } from './LogService';
+import { hydrateScheduledExerciseMuscle } from '../utils/exerciseMuscleUtils';
 
 export const DailyWorkoutService = {
     async getRoutineDayById(routineDayId: string): Promise<ServiceResponse<RoutineDay>> {
@@ -45,6 +46,7 @@ export const DailyWorkoutService = {
                     (a.orden_ejecucion || 0) - (b.orden_ejecucion || 0)
                 );
                 data.ejercicios_programados.forEach((ex: ScheduledExercise) => {
+                    hydrateScheduledExerciseMuscle(ex);
                     if (ex.series) {
                         ex.series.sort((a: Serie, b: Serie) =>
                             (a.numero_serie || 0) - (b.numero_serie || 0)
@@ -91,6 +93,7 @@ export const DailyWorkoutService = {
                     (a.orden_ejecucion || 0) - (b.orden_ejecucion || 0)
                 );
                 data.ejercicios_programados.forEach((ex: ScheduledExercise) => {
+                    hydrateScheduledExerciseMuscle(ex);
                     if (ex.series) {
                         ex.series.sort((a: Serie, b: Serie) =>
                             (a.numero_serie || 0) - (b.numero_serie || 0)
@@ -165,6 +168,7 @@ export const DailyWorkoutService = {
                     (a.orden_ejecucion || 0) - (b.orden_ejecucion || 0)
                 );
                 data.ejercicios_programados.forEach((ex: ScheduledExercise) => {
+                    hydrateScheduledExerciseMuscle(ex);
                     if (ex.series) {
                         ex.series.sort((a: Serie, b: Serie) =>
                             (a.numero_serie || 0) - (b.numero_serie || 0)

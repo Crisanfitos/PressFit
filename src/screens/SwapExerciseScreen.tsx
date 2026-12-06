@@ -11,6 +11,7 @@ import {
 import { SwapExerciseStep1 } from './swapExercise/SwapExerciseStep1';
 import { SwapExerciseStep2 } from './swapExercise/SwapExerciseStep2';
 import { styles } from './swapExercise/swapExerciseStyles';
+import { resolvePrimaryMuscle } from '../utils/exerciseMuscleUtils';
 
 export interface SwapExerciseScreenProps {
     navigation: any;
@@ -122,7 +123,7 @@ export const SwapExerciseScreen: React.FC<SwapExerciseScreenProps> = ({
                             { color: colors.textSecondary },
                         ]}
                     >
-                        {oldExercise?.grupo_muscular ||
+                        {resolvePrimaryMuscle(oldExercise) ||
                             t('swapExercise.noGroupSpecified', 'Sin grupo especificado')}
                     </Text>
                     <Text

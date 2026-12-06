@@ -67,3 +67,90 @@ export const normalizeMuscleList = (raw: unknown): string[] => {
     }
     return result;
 };
+
+export interface ExerciseMuscleSource {
+    grupo_muscular?: string | null;
+    grupo_muscular_principal?: string | null;
+    musculos_primarios?: unknown;
+}
+
+const IGNORED_MUSCLE_PLACEHOLDERS = new Set([
+    '',
+    'sin grupo',
+    'sin grupo especificado',
+    'general',
+    'none',
+    'ninguno',
+    'null',
+    'n/a',
+]);
+
+const normalizeTokenKey = (value: string): string =>
+    value
+        .trim()
+        .toLowerCase()
+        .normalize('NFD')
+        .replace(/[\u0300-\u036f]/g, '');
+
+/**
+ * Resolves the primary display muscle group from Supabase `ejercicios` columns
+ * (`grupo_muscular_principal`, `musculos_primarios`) or hydrated `grupo_muscular`.
+ */
+export const resolvePrimaryMuscle = (
+    ex?: ExerciseMuscleSource | null
+): string | null => {
+    if (!ex) return null;
+
+    if (typeof ex.grupo_muscular_principal === 'string') {
+        const cleaned = ex.grupo_muscular_principal.trim();
+        if (cleaned && !IGNORED_MUSCLE_PLACEHOLDERS.has(normalizeTokenKey(cleaned))) {
+            return cleaned;
+        }
+    }
+
+    const primaries = normalizeMuscleList(ex.musculos_primarios);
+    if (primaries.length > 0) {
+        return primaries.join(', ');
+    }
+
+    if (typeof ex.grupo_muscular === 'string') {
+        const cleaned = ex.grupo_muscular.trim();
+        if (cleaned && !IGNORED_MUSCLE_PLACEHOLDERS.has(normalizeTokenKey(cleaned))) {
+            return cleaned;
+        }
+    }
+
+    return null;
+};
+
+/**
+ * Compares two muscle inputs (string, array, or JSON string) using normalized,
+ * accent-insensitive token intersection.
+ */
+export const hasMatchingMuscle = (a: unknown, b: unknown): boolean => {
+    const listA = normalizeMuscleList(a)
+        .map(normalizeTokenKey)
+        .filter((token) => !IGNORED_MUSCLE_PLACEHOLDERS.has(token));
+    const listB = normalizeMuscleList(b)
+        .map(normalizeTokenKey)
+        .filter((token) => !IGNORED_MUSCLE_PLACEHOLDERS.has(token));
+
+    if (listA.length === 0 || listB.length === 0) return false;
+    const setB = new Set(listB);
+    return listA.some((token) => setB.has(token));
+};
+
+/**
+ * Hydrates `ex.ejercicio.grupo_muscular` from primary muscle columns when missing.
+ */
+export const hydrateScheduledExerciseMuscle = <T extends { ejercicio?: ExerciseMuscleSource | null }>(
+    ex: T
+): T => {
+    if (ex?.ejercicio) {
+        const resolved = resolvePrimaryMuscle(ex.ejercicio);
+        if (resolved) {
+            ex.ejercicio.grupo_muscular = resolved;
+        }
+    }
+    return ex;
+};
