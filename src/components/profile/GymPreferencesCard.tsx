@@ -28,15 +28,16 @@ export const GymPreferencesCard: React.FC<GymPreferencesCardProps> = ({
             StyleSheet.create({
                 card: {
                     backgroundColor: colors.surface,
-                    borderRadius: 16,
-                    padding: 16,
+                    borderRadius: 14,
+                    padding: 12,
                     borderWidth: 1,
                     borderColor: colors.border,
-                    marginBottom: 16,
+                    marginBottom: 10,
                 },
-                title: { fontSize: 15, fontWeight: '700', color: colors.text, marginBottom: 12 },
+                title: { fontSize: 15, fontWeight: '700', color: colors.text, marginBottom: 8 },
                 rowLabel: { fontSize: 13, fontWeight: '600', color: colors.textSecondary, marginBottom: 8 },
-                segmented: { flexDirection: 'row', gap: 8, marginBottom: 14 },
+                segmented: { flexDirection: 'row', gap: 8, marginBottom: 6 },
+                unitHint: { fontSize: 12, color: colors.textSecondary, marginBottom: 10, lineHeight: 16 },
                 segment: {
                     flex: 1,
                     paddingVertical: 9,
@@ -49,12 +50,12 @@ export const GymPreferencesCard: React.FC<GymPreferencesCardProps> = ({
                 segmentActive: { backgroundColor: colors.primary, borderColor: colors.primary },
                 segmentText: { fontSize: 13, fontWeight: '700', color: colors.text },
                 segmentTextActive: { color: getContrastOnPrimary(colors) },
-                presetRow: { flexDirection: 'row', gap: 8, marginBottom: 14 },
+                presetRow: { flexDirection: 'row', gap: 8, marginBottom: 10 },
                 switchRow: {
                     flexDirection: 'row',
                     alignItems: 'center',
                     justifyContent: 'space-between',
-                    paddingVertical: 8,
+                    paddingVertical: 5,
                 },
                 switchLabel: { fontSize: 14, color: colors.text, fontWeight: '600' },
                 divider: { height: 1, backgroundColor: colors.border, marginVertical: 6 },
@@ -97,6 +98,9 @@ export const GymPreferencesCard: React.FC<GymPreferencesCardProps> = ({
                     );
                 })}
             </View>
+            <Text testID={`${testID}-unit-hint`} style={styles.unitHint}>
+                {t('profile.weightUnitHint', 'Aplica globalmente a tus entrenamientos y al cálculo de barra y discos.')}
+            </Text>
 
             <Text style={styles.rowLabel}>
                 {t('profile.defaultRest', 'Descanso por defecto')}

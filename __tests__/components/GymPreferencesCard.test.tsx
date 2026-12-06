@@ -16,7 +16,7 @@ describe('GymPreferencesCard Component', () => {
         const onOpenPlates = jest.fn();
 
         try {
-            const { getByText } = await render(
+            const { getByText, getByTestId } = await render(
                 <ThemeProvider>
                     <GymPreferencesCard
                         prefs={DEFAULT_GYM_PREFERENCES}
@@ -28,6 +28,9 @@ describe('GymPreferencesCard Component', () => {
 
             expect(getByText('Gym Preferences')).toBeTruthy();
             expect(getByText('Weight Unit')).toBeTruthy();
+            expect(getByTestId('profile-gym-prefs-unit-hint').props.children).toBe(
+                'Applies globally to your workouts and barbell/plate calculator.'
+            );
             expect(getByText('Default Rest Time')).toBeTruthy();
             expect(getByText('Sound when rest finishes')).toBeTruthy();
             expect(getByText('Haptic vibration')).toBeTruthy();
@@ -54,6 +57,9 @@ describe('GymPreferencesCard Component', () => {
 
         expect(getByText('Preferencias de gimnasio')).toBeTruthy();
         expect(getByText('Unidad de peso')).toBeTruthy();
+        expect(getByTestId('profile-gym-prefs-unit-hint').props.children).toBe(
+            'Aplica globalmente a tus entrenamientos y al cálculo de barra y discos.'
+        );
         expect(getByText('Descanso por defecto')).toBeTruthy();
         expect(getByText('Sonido al finalizar descanso')).toBeTruthy();
         expect(getByText('Vibración táctil')).toBeTruthy();

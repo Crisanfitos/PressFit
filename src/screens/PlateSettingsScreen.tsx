@@ -4,6 +4,7 @@ import { SafeAreaView } from 'react-native-safe-area-context';
 import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../context/ThemeContext';
+import { getContrastOnPrimary } from '../theme/colors';
 import { AuthContext } from '../context/AuthContext';
 import { PlateVisualizer } from '../components/workout/PlateVisualizer';
 import { HapticService } from '../services/HapticService';
@@ -102,7 +103,7 @@ export const PlateSettingsScreen: React.FC<PlateSettingsScreenProps> = ({ naviga
               <Text
                 style={[
                   styles.unitTabText,
-                  { color: currentUnit === 'kg' ? colors.textOnPrimary : colors.textSecondary },
+                  { color: currentUnit === 'kg' ? getContrastOnPrimary(colors) : colors.textSecondary },
                 ]}
               >
                 {t('plateSettings.kilograms', 'Kilogramos (kg)')}
@@ -119,13 +120,19 @@ export const PlateSettingsScreen: React.FC<PlateSettingsScreenProps> = ({ naviga
               <Text
                 style={[
                   styles.unitTabText,
-                  { color: currentUnit === 'lb' ? colors.textOnPrimary : colors.textSecondary },
+                  { color: currentUnit === 'lb' ? getContrastOnPrimary(colors) : colors.textSecondary },
                 ]}
               >
                 {t('plateSettings.pounds', 'Libras (lb)')}
               </Text>
             </TouchableOpacity>
           </View>
+          <Text testID="plate-settings-unit-hint" style={[styles.unitHint, { color: colors.textSecondary }]}>
+            {t(
+              'plateSettings.unitSyncHint',
+              'Sincronizada con tus Preferencias de Gimnasio para entrenamientos y cálculo de barra/discos.'
+            )}
+          </Text>
         </View>
 
         {/* Peso de Barra por Defecto */}
@@ -381,18 +388,18 @@ export const PlateSettingsScreen: React.FC<PlateSettingsScreenProps> = ({ naviga
           disabled={saving}
         >
           {saving ? (
-            <ActivityIndicator size="small" color={colors.textOnPrimary} />
+            <ActivityIndicator size="small" color={getContrastOnPrimary(colors)} />
           ) : savedSuccess ? (
             <View style={styles.saveContentRow}>
-              <MaterialIcons name="check" size={20} color={colors.textOnPrimary} />
-              <Text style={[styles.saveButtonText, { color: colors.textOnPrimary }]}>
+              <MaterialIcons name="check" size={20} color={getContrastOnPrimary(colors)} />
+              <Text style={[styles.saveButtonText, { color: getContrastOnPrimary(colors) }]}>
                 {t('common.saved', 'Ajustes Guardados')}
               </Text>
             </View>
           ) : (
             <View style={styles.saveContentRow}>
-              <MaterialIcons name="save" size={20} color={colors.textOnPrimary} />
-              <Text style={[styles.saveButtonText, { color: colors.textOnPrimary }]}>
+              <MaterialIcons name="save" size={20} color={getContrastOnPrimary(colors)} />
+              <Text style={[styles.saveButtonText, { color: getContrastOnPrimary(colors) }]}>
                 {t('common.saveChanges', 'Guardar Configuración')}
               </Text>
             </View>

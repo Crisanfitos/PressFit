@@ -197,7 +197,11 @@
     "plateSettings": "Plates & Barbells",
     "plateSettingsDesc": "Configure your bar and plate inventory",
     "loadingPhotos": "Loading photos...",
-    "noPhotosYet": "No progress photos yet"
+    "noPhotosYet": "No progress photos yet",
+    "profilePhoto": "Profile Photo",
+    "profilePhotoSubtitle": "Choose how to update your avatar photo",
+    "weightUnitHint": "Applies globally to your workouts and barbell/plate calculator.",
+    "viewEvolution": "View progress"
   },
   "progress": {
     "title": "Progress",
@@ -661,6 +665,7 @@
     "unitTitle": "Unit of Measurement",
     "kilograms": "Kilograms (kg)",
     "pounds": "Pounds (lb)",
+    "unitSyncHint": "Synced with your Gym Preferences for workouts and barbell/plate calculations.",
     "barWeightTitle": "Default Barbell Weight",
     "barWeightSubtitle": "Select your standard barbell weight or enter an exact value.",
     "customDesc": "Any weight",

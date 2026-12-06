@@ -207,10 +207,10 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
     const styles = useMemo(() => StyleSheet.create({
         container: { flex: 1, backgroundColor: colors.background },
         loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
-        header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', padding: 16, borderBottomWidth: 1, borderBottomColor: colors.border },
+        header: { flexDirection: 'row', alignItems: 'center', justifyContent: 'center', paddingVertical: 12, paddingHorizontal: 16, borderBottomWidth: 1, borderBottomColor: colors.border },
         headerText: { fontSize: 18, fontWeight: 'bold', color: colors.text },
-        scrollView: { padding: 16 },
-        profileInfo: { alignItems: 'center', gap: 8, marginBottom: 24 },
+        scrollView: { paddingHorizontal: 14, paddingTop: 12 },
+        profileInfo: { alignItems: 'center', gap: 8, marginBottom: 16 },
         avatarContainer: { position: 'relative' },
         avatar: { height: 96, width: 96, borderRadius: 48, backgroundColor: colors.surface },
         cameraIconContainer: { position: 'absolute', bottom: 0, right: 0, backgroundColor: colors.primary, borderRadius: 16, width: 32, height: 32, alignItems: 'center', justifyContent: 'center', borderWidth: 3, borderColor: colors.background },
@@ -218,39 +218,60 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
         userEmail: { fontSize: 14, color: colors.textSecondary },
         card: {
             backgroundColor: colors.surface,
-            borderRadius: 16,
-            padding: 16,
+            borderRadius: 14,
+            padding: 12,
             borderWidth: 1,
             borderColor: colors.border,
-            marginBottom: 16,
+            marginBottom: 10,
         },
         cardHeader: {
             flexDirection: 'row',
             justifyContent: 'space-between',
             alignItems: 'center',
-            marginBottom: 12,
+            marginBottom: 8,
+        },
+        cardActionsRow: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 10,
+        },
+        shortcutChip: {
+            flexDirection: 'row',
+            alignItems: 'center',
+            gap: 4,
+            paddingHorizontal: 10,
+            paddingVertical: 5,
+            borderRadius: 999,
+            backgroundColor: colors.background,
+            borderWidth: 1,
+            borderColor: colors.border,
+        },
+        shortcutChipText: {
+            fontSize: 12,
+            fontWeight: '600',
+            color: colors.primary,
         },
         cardTitle: {
             fontSize: 15,
             fontWeight: '700',
             color: colors.text,
-            marginBottom: 12,
+            marginBottom: 8,
         },
-        dataGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 12 },
-        dataCard: { width: '48%', borderRadius: 12, backgroundColor: colors.background, padding: 14, borderWidth: 1, borderColor: colors.border },
-        dataLabel: { fontSize: 13, color: colors.textSecondary },
-        dataValue: { fontSize: 20, fontWeight: 'bold', color: colors.text, marginTop: 4 },
+        dataGrid: { flexDirection: 'row', flexWrap: 'wrap', gap: 8 },
+        dataCard: { width: '48%', borderRadius: 12, backgroundColor: colors.background, padding: 10, borderWidth: 1, borderColor: colors.border },
+        dataLabel: { fontSize: 12, color: colors.textSecondary },
+        dataValue: { fontSize: 18, fontWeight: 'bold', color: colors.text, marginTop: 2 },
         estimatedText: { fontSize: 10, color: '#f59e0b', marginTop: 2 },
         settingRow: { flexDirection: 'row', alignItems: 'center', gap: 12 },
         settingTextContainer: { flex: 1 },
         settingLabel: { fontSize: 15, fontWeight: '600', color: colors.text, marginBottom: 2 },
         settingDescription: { fontSize: 13, color: colors.textSecondary },
-        photosContainer: { flexDirection: 'row', gap: 8, marginBottom: 16 },
+        photosContainer: { flexDirection: 'row', gap: 8, marginBottom: 10 },
         photoWrapper: { width: '23%', aspectRatio: 1, borderRadius: 8, overflow: 'hidden' },
         progressPhoto: { width: '100%', height: '100%' },
-        viewProgressButton: { width: '100%', alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, padding: 14, flexDirection: 'row', gap: 8 },
+        viewProgressButton: { width: '100%', alignItems: 'center', justifyContent: 'center', borderRadius: 12, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border, padding: 12, flexDirection: 'row', gap: 8 },
         viewProgressButtonText: { fontWeight: 'bold', color: colors.primary },
-        logoutSection: { marginTop: 16, marginBottom: 24 },
+        logoutSection: { marginTop: 8, marginBottom: 16 },
         logoutButton: {
             width: '100%',
             alignItems: 'center',
@@ -259,12 +280,12 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
             backgroundColor: colors.statusErrorBg || colors.errorContainer || 'rgba(239, 68, 68, 0.12)',
             borderWidth: 1,
             borderColor: colors.error || colors.statusError || '#ef4444',
-            padding: 16,
+            padding: 14,
             flexDirection: 'row',
             gap: 8,
         },
         logoutButtonText: { fontWeight: 'bold', color: colors.error || colors.statusError || '#ef4444' },
-        noPhotosText: { color: colors.textSecondary, fontSize: 14, textAlign: 'center', paddingVertical: 20, flex: 1 },
+        noPhotosText: { color: colors.textSecondary, fontSize: 14, textAlign: 'center', paddingVertical: 10, flex: 1 },
     }), [colors]);
 
     return (
@@ -278,7 +299,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                     <ActivityIndicator size="large" color={colors.primary} />
                 </View>
             ) : (
-                <ScrollView style={styles.scrollView}>
+                <ScrollView style={styles.scrollView} contentContainerStyle={{ paddingBottom: 24 }}>
                     <AthleteHeroCard
                         displayName={user?.user_metadata?.full_name || user?.email || 'Usuario'}
                         email={user?.email}
@@ -296,18 +317,26 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                             )
                         }
                     />
-                    <GymPreferencesCard
-                        prefs={gymPrefs}
-                        onChange={handleGymPrefsChange}
-                        onOpenPlates={() => navigation.navigate('PlateSettings')}
-                    />
 
                     <View style={styles.card} testID="profile-physical-data-card">
                         <View style={styles.cardHeader}>
                             <Text style={[styles.cardTitle, { marginBottom: 0 }]}>{t('profile.physicalData')}</Text>
-                            <TouchableOpacity testID="edit-profile-button" onPress={() => setShowEditModal(true)} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
-                                <MaterialIcons name="edit" size={20} color={colors.primary} />
-                            </TouchableOpacity>
+                            <View style={styles.cardActionsRow}>
+                                <TouchableOpacity
+                                    testID="profile-physical-progress-shortcut"
+                                    style={styles.shortcutChip}
+                                    onPress={() => navigation.navigate('PhysicalProgress')}
+                                    hitSlop={{ top: 10, bottom: 10, left: 10, right: 10 }}
+                                >
+                                    <MaterialIcons name="photo-library" size={14} color={colors.primary} />
+                                    <Text style={styles.shortcutChipText}>
+                                        {t('profile.viewEvolution', 'Ver evolución')}
+                                    </Text>
+                                </TouchableOpacity>
+                                <TouchableOpacity testID="edit-profile-button" onPress={() => setShowEditModal(true)} hitSlop={{ top: 15, bottom: 15, left: 15, right: 15 }}>
+                                    <MaterialIcons name="edit" size={20} color={colors.primary} />
+                                </TouchableOpacity>
+                            </View>
                         </View>
                         <View style={styles.dataGrid}>
                             {physicalData.map((item, index) => (
@@ -319,6 +348,12 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                             ))}
                         </View>
                     </View>
+
+                    <GymPreferencesCard
+                        prefs={gymPrefs}
+                        onChange={handleGymPrefsChange}
+                        onOpenPlates={() => navigation.navigate('PlateSettings')}
+                    />
 
                     <View style={styles.card} testID="profile-appearance-card">
                         <Text style={styles.cardTitle}>{t('profile.appearanceSettings')}</Text>
@@ -338,7 +373,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                                 thumbColor={themeMode === 'dark' ? colors.primary : colors.textSecondary}
                             />
                         </View>
-                        <View style={[styles.settingRow, { marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border }]}>
+                        <View style={[styles.settingRow, { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border }]}>
                             <MaterialIcons name="language" size={24} color={colors.textSecondary} />
                             <View style={styles.settingTextContainer}>
                                 <Text style={styles.settingLabel}>{t('profile.language')}</Text>
@@ -357,7 +392,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                                         borderColor: colors.border,
                                     }}
                                 >
-                                    <Text style={{ fontSize: 12, fontWeight: 'bold', color: currentLang === 'es' ? colors.textOnPrimary : colors.text }}>ES</Text>
+                                    <Text style={{ fontSize: 12, fontWeight: 'bold', color: currentLang === 'es' ? getContrastOnPrimary(colors) : colors.text }}>ES</Text>
                                 </TouchableOpacity>
                                 <TouchableOpacity
                                     testID="language-select-en"
@@ -371,11 +406,11 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                                         borderColor: colors.border,
                                     }}
                                 >
-                                    <Text style={{ fontSize: 12, fontWeight: 'bold', color: currentLang === 'en' ? colors.textOnPrimary : colors.text }}>EN</Text>
+                                    <Text style={{ fontSize: 12, fontWeight: 'bold', color: currentLang === 'en' ? getContrastOnPrimary(colors) : colors.text }}>EN</Text>
                                 </TouchableOpacity>
                             </View>
                         </View>
-                        <View style={[styles.settingRow, { marginTop: 16, paddingTop: 16, borderTopWidth: 1, borderTopColor: colors.border }]}>
+                        <View style={[styles.settingRow, { marginTop: 10, paddingTop: 10, borderTopWidth: 1, borderTopColor: colors.border }]}>
                             <MaterialIcons name="notifications-active" size={24} color={colors.textSecondary} />
                             <View style={styles.settingTextContainer}>
                                 <Text style={styles.settingLabel}>{t('timer.notification.preferenceLabel', 'Notificación de descanso')}</Text>
@@ -469,13 +504,15 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                 }}
             />
 
-            {/* Source Selection Modal */}
             {/* Source Selection Modal (Camera vs Gallery) */}
-            <Modal visible={sourceModalVisible} transparent animationType="fade" onRequestClose={() => setSourceModalVisible(false)}>
+            <Modal visible={sourceModalVisible} transparent animationType="fade" onRequestClose={() => setSourceModalVisible(false)} testID="profile-avatar-source-modal">
                 <View style={{ flex: 1, backgroundColor: 'rgba(0,0,0,0.7)', justifyContent: 'center', padding: 20 }}>
                     <View style={{ backgroundColor: colors.surface, borderRadius: 16, padding: 24, borderWidth: 1, borderColor: colors.border, maxWidth: 350, alignSelf: 'center', width: '100%' }}>
-                        <Text style={{ fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 16, textAlign: 'center' }}>
-                            {t('profile.progressPhotos', 'Cambiar Foto')}
+                        <Text testID="profile-avatar-source-title" style={{ fontSize: 20, fontWeight: 'bold', color: colors.text, marginBottom: 6, textAlign: 'center' }}>
+                            {t('profile.profilePhoto', 'Foto de Perfil')}
+                        </Text>
+                        <Text testID="profile-avatar-source-subtitle" style={{ fontSize: 13, color: colors.textSecondary, marginBottom: 16, textAlign: 'center' }}>
+                            {t('profile.profilePhotoSubtitle', 'Elige cómo actualizar tu foto de avatar')}
                         </Text>
                         <TouchableOpacity
                             style={{ flexDirection: 'row', alignItems: 'center', padding: 16, borderRadius: 12, backgroundColor: colors.background, marginBottom: 10, borderWidth: 1, borderColor: colors.border }}
@@ -503,6 +540,7 @@ const ProfileScreen: React.FC<ProfileScreenProps> = ({ navigation }) => {
                         </TouchableOpacity>
                         <View style={{ flexDirection: 'row' }}>
                             <TouchableOpacity
+                                testID="profile-avatar-source-cancel-button"
                                 style={{ flex: 1, alignItems: 'center', padding: 14, borderRadius: 10, backgroundColor: colors.background, borderWidth: 1, borderColor: colors.border }}
                                 onPress={() => setSourceModalVisible(false)}
                             >

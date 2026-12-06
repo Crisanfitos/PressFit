@@ -197,7 +197,11 @@
     "plateSettings": "Discos y Barras",
     "plateSettingsDesc": "Configura tu barra e inventario de discos",
     "loadingPhotos": "Cargando fotos...",
-    "noPhotosYet": "No hay fotos de progreso aún"
+    "noPhotosYet": "No hay fotos de progreso aún",
+    "profilePhoto": "Foto de Perfil",
+    "profilePhotoSubtitle": "Elige cómo actualizar tu foto de avatar",
+    "weightUnitHint": "Aplica globalmente a tus entrenamientos y al cálculo de barra y discos.",
+    "viewEvolution": "Ver evolución"
   },
   "progress": {
     "title": "Progreso",
@@ -661,6 +665,7 @@
     "unitTitle": "Unidad de Medida",
     "kilograms": "Kilogramos (kg)",
     "pounds": "Libras (lb)",
+    "unitSyncHint": "Sincronizada con tus Preferencias de Gimnasio para entrenamientos y cálculo de barra/discos.",
     "barWeightTitle": "Peso de Barra por Defecto",
     "barWeightSubtitle": "Selecciona el peso de tu barra habitual o ingresa un valor exacto.",
     "customDesc": "Cualquier peso",

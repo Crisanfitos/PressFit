@@ -158,5 +158,29 @@ describe('ProfileScreen Component (RNTL)', () => {
             fireEvent.press(getByTestId('language-select-es'));
         });
     });
+
+    it('opens avatar source modal with Profile Photo title and closes on cancel (PF-476)', async () => {
+        const { getByTestId, findByTestId, queryByTestId } = await renderProfileScreen();
+
+        fireEvent.press(getByTestId('profile-athlete-hero-avatar-button'));
+        const titleEl = await findByTestId('profile-avatar-source-title');
+        expect(titleEl.props.children).toBe('Foto de Perfil');
+        expect(titleEl.props.children).not.toBe('Fotos de Progreso');
+        expect(getByTestId('profile-avatar-source-subtitle').props.children).toBe(
+            'Elige cómo actualizar tu foto de avatar'
+        );
+
+        fireEvent.press(getByTestId('profile-avatar-source-cancel-button'));
+        await waitFor(() => {
+            expect(queryByTestId('profile-avatar-source-title')).toBeNull();
+        });
+    });
+
+    it('navigates to PhysicalProgress from physical data shortcut chip (PF-476)', async () => {
+        const { getByTestId } = await renderProfileScreen();
+
+        fireEvent.press(getByTestId('profile-physical-progress-shortcut'));
+        expect(mockNavigation.navigate).toHaveBeenCalledWith('PhysicalProgress');
+    });
 });
 
