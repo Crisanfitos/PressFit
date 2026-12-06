@@ -1,0 +1,282 @@
+appId: com.crisanfitos.PressFit_Expo
+---
+# us_081_active_workout_add_exercise_and_set_menu.yaml — PF-472: Gate E2E de ergonomía en WorkoutScreen activo y Swap
+
+- launchApp:
+    clearState: true
+
+# Manejar Expo Dev Launcher / Developer Menu si aparece
+- extendedWaitUntil:
+    visible: ".*8081.*"
+    timeout: 25000
+    optional: true
+
+- tapOn:
+    text: ".*8081.*"
+    optional: true
+
+- extendedWaitUntil:
+    visible: "(Continue|Performance monitor|welcome-screen)"
+    timeout: 25000
+    optional: true
+
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn:
+          text: "Continue"
+
+- runFlow:
+    when:
+      visible: "(.*developer menu.*|Performance monitor)"
+    commands:
+      - back
+
+# 1. Login E2E
+- extendedWaitUntil:
+    visible:
+      id: "welcome-screen"
+    timeout: 30000
+
+- tapOn:
+    id: "login-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "email-input"
+    timeout: 10000
+
+- tapOn:
+    id: "email-input"
+- inputText: "${E2E_TEST_EMAIL}"
+
+- tapOn:
+    id: "password-input"
+- inputText: "${E2E_TEST_PASSWORD}"
+
+- hideKeyboard
+
+- tapOn:
+    id: "login-submit-button"
+
+# 2. Entrar al día de hoy en WorkoutDayScreen y validar hidratación muscular real (PF-468)
+- extendedWaitUntil:
+    visible:
+      id: "monthly-calendar-screen"
+    timeout: 15000
+
+- runFlow:
+    when:
+      notVisible:
+        id: "calendar-day-today"
+    commands:
+      - tapOn:
+          id: "toggle-monthly-view"
+          optional: true
+
+- tapOn:
+    id: "calendar-day-today"
+
+- extendedWaitUntil:
+    visible:
+      id: "workout-day-screen"
+    timeout: 15000
+
+- assertNotVisible:
+    text: "Sin grupo"
+
+# 3. Iniciar / continuar entrenamiento en vivo y abrir menú visible de serie + cabecera ESTADO (PF-469)
+- tapOn:
+    id: "start-workout-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "workout-screen"
+    timeout: 15000
+
+# Si el día actual (p. ej. Domingo) está vacío, añadir un ejercicio inicial desde WorkoutPlaceholder (PF-470)
+- runFlow:
+    when:
+      visible:
+        id: "add-exercise-button"
+    commands:
+      - tapOn:
+          id: "add-exercise-button"
+      - extendedWaitUntil:
+          visible:
+            id: "exercise-library-screen"
+          timeout: 10000
+      - runFlow:
+          when:
+            visible:
+              text: ".*Ab Wheel Rollout.*"
+          commands:
+            - tapOn:
+                text: ".*Ab Wheel Rollout.*"
+      - runFlow:
+          when:
+            notVisible:
+              text: ".*Ab Wheel Rollout.*"
+          commands:
+            - tapOn:
+                id: "exercise-item-.*"
+      - extendedWaitUntil:
+          visible:
+            id: "confirm-exercise-selection-button"
+          timeout: 5000
+      - tapOn:
+          id: "confirm-exercise-selection-button"
+      - extendedWaitUntil:
+          visible:
+            id: "workout-screen"
+          timeout: 10000
+
+# Si el ejercicio recién añadido no tiene series iniciales, añadir una serie
+- runFlow:
+    when:
+      notVisible:
+        id: "set-actions-button-0"
+    commands:
+      - tapOn:
+          id: "add-set-button-0"
+          optional: true
+
+- extendedWaitUntil:
+    visible: "ESTADO"
+    timeout: 10000
+
+- assertVisible: "ESTADO"
+
+- extendedWaitUntil:
+    visible:
+      id: "set-actions-button-0"
+    timeout: 10000
+
+- tapOn:
+    id: "set-actions-button-0"
+
+- extendedWaitUntil:
+    visible:
+      id: "set-action-modal-container"
+    timeout: 5000
+
+- assertVisible:
+    id: "set-action-modal-container"
+
+- tapOn:
+    id: "set-action-modal-cancel-button"
+
+# 4. Agregar ejercicio directamente desde sesión activa (PF-470)
+- scrollUntilVisible:
+    element:
+      id: "add-exercise-bottom-button"
+    direction: DOWN
+    timeout: 10000
+
+- tapOn:
+    id: "add-exercise-bottom-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "exercise-library-screen"
+    timeout: 10000
+
+- runFlow:
+    when:
+      visible:
+        text: ".*Ab Wheel Rollout.*"
+    commands:
+      - tapOn:
+          text: ".*Ab Wheel Rollout.*"
+
+- runFlow:
+    when:
+      notVisible:
+        text: ".*Ab Wheel Rollout.*"
+    commands:
+      - tapOn:
+          id: "exercise-item-.*"
+
+- extendedWaitUntil:
+    visible:
+      id: "confirm-exercise-selection-button"
+    timeout: 5000
+
+- tapOn:
+    id: "confirm-exercise-selection-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "workout-screen"
+    timeout: 10000
+
+# 5. Abrir SwapExercise y comprobar músculo hidratado y candidatos (PF-468)
+- scrollUntilVisible:
+    element:
+      id: "swap-exercise-button-0"
+    direction: UP
+    timeout: 10000
+
+- tapOn:
+    id: "swap-exercise-button-0"
+
+- extendedWaitUntil:
+    visible:
+      id: "swap-exercise-screen"
+    timeout: 10000
+
+- assertNotVisible:
+    text: "Sin grupo especificado"
+
+- assertVisible:
+    id: "swap-candidate-.*"
+
+- tapOn:
+    id: "swap-exercise-back-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "workout-screen"
+    timeout: 10000
+
+# 6. Retornar al calendario y cerrar sesión
+- tapOn:
+    id: "workout-back-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "workout-day-screen"
+    timeout: 10000
+
+- tapOn:
+    id: "workout-day-back-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "monthly-calendar-screen"
+    timeout: 10000
+
+- tapOn: "Perfil"
+
+- scrollUntilVisible:
+    element:
+      id: "logout-button"
+    direction: DOWN
+    timeout: 10000
+
+- tapOn:
+    id: "logout-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "logout-confirm-button"
+    timeout: 5000
+
+- tapOn:
+    id: "logout-confirm-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "welcome-screen"
+    timeout: 10000
