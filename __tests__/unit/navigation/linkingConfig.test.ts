@@ -41,12 +41,15 @@ describe('linkingConfig (PF-279)', () => {
             expect(screens.Semana.screens.ExerciseDetail).toBe('exercise/:exerciseId');
             expect(screens.Semana.screens.MonthlyCalendar).toBe('calendar');
             expect(screens.Semana.screens.WorkoutDay).toBe('workout-day/:routineId/:date');
+            expect(screens.Semana.screens.SwapExercise).toBe('swap-exercise/:routineDayId');
 
             // Progreso stack
             expect(screens.Progreso.screens.ProgressMain).toBe('progress');
 
             // Perfil stack
             expect(screens.Perfil.screens.ProfileMain).toBe('profile');
+            expect(screens.Perfil.screens.PlateSettings).toBe('profile/plates');
+            expect(screens.Perfil.screens.DataManagement).toBe('profile/data-management');
         });
     });
 
@@ -108,6 +111,29 @@ describe('linkingConfig (PF-279)', () => {
             expect(state).toBeDefined();
             const onboardingRoute = state?.routes.find((r) => r.name === 'Onboarding');
             expect(onboardingRoute).toBeDefined();
+        });
+
+        it('resolves swap-exercise/:routineDayId to SwapExercise screen with params (PF-477)', () => {
+            const state = getStateFromPath('swap-exercise/day-42', linkingConfig.config as any);
+            expect(state).toBeDefined();
+            const semanaRoute = state?.routes.find((r) => r.name === 'Semana');
+            expect(semanaRoute).toBeDefined();
+            const nestedState: any = semanaRoute?.state;
+            const swapRoute = nestedState?.routes.find((r: any) => r.name === 'SwapExercise');
+            expect(swapRoute).toBeDefined();
+            expect(swapRoute.params).toEqual({ routineDayId: 'day-42' });
+        });
+
+        it('resolves profile/plates and profile/data-management to Perfil stack screens (PF-477)', () => {
+            const platesState = getStateFromPath('profile/plates', linkingConfig.config as any);
+            const platesPerfil = platesState?.routes.find((r) => r.name === 'Perfil');
+            const platesRoute = (platesPerfil?.state as any)?.routes.find((r: any) => r.name === 'PlateSettings');
+            expect(platesRoute).toBeDefined();
+
+            const dataState = getStateFromPath('profile/data-management', linkingConfig.config as any);
+            const dataPerfil = dataState?.routes.find((r) => r.name === 'Perfil');
+            const dataRoute = (dataPerfil?.state as any)?.routes.find((r: any) => r.name === 'DataManagement');
+            expect(dataRoute).toBeDefined();
         });
     });
 
