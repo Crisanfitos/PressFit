@@ -2,6 +2,7 @@ import React from 'react';
 import { View, Text, TouchableOpacity, ActivityIndicator, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { ThemeColors } from '../../types/theme';
+import { getContrastOnPrimary } from '../../theme/colors';
 
 export interface WorkoutActionsProps {
     mode: string;
@@ -24,6 +25,8 @@ export const WorkoutActions: React.FC<WorkoutActionsProps> = ({
         return null;
     }
 
+    const onPrimaryColor = colors.onPrimaryContainer || getContrastOnPrimary(colors);
+
     return (
         <View style={styles.finishButtonContainer}>
             <TouchableOpacity
@@ -44,18 +47,18 @@ export const WorkoutActions: React.FC<WorkoutActionsProps> = ({
                 activeOpacity={0.8}
             >
                 {saving ? (
-                    <ActivityIndicator color={colors.onPrimaryContainer || colors.background} />
+                    <ActivityIndicator color={onPrimaryColor} />
                 ) : (
                     <>
                         <MaterialIcons
                             name="check-circle"
                             size={22}
-                            color={colors.onPrimaryContainer || colors.background}
+                            color={onPrimaryColor}
                         />
                         <Text
                             style={[
                                 styles.finishButtonText,
-                                { color: colors.onPrimaryContainer || colors.background },
+                                { color: onPrimaryColor },
                             ]}
                         >
                             {t('workout.finishWorkout', 'Finalizar Entrenamiento')}
