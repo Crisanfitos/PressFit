@@ -1,0 +1,247 @@
+appId: com.crisanfitos.PressFit_Expo
+---
+# us_082_progress_physical_and_empty_states.yaml — PF-475: Gate E2E de Progreso (Cambio Físico, Filtros ExerciseTracking y Selectores Temporales / Hipertrofia)
+
+- launchApp:
+    clearState: true
+
+# Manejar Expo Dev Launcher / Developer Menu si aparece
+- extendedWaitUntil:
+    visible: ".*8081.*"
+    timeout: 25000
+    optional: true
+
+- tapOn:
+    text: ".*8081.*"
+    optional: true
+
+- extendedWaitUntil:
+    visible: "(Continue|Performance monitor|welcome-screen)"
+    timeout: 25000
+    optional: true
+
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn:
+          text: "Continue"
+
+- runFlow:
+    when:
+      visible: "(.*developer menu.*|Performance monitor)"
+    commands:
+      - back
+
+# 1. Login E2E
+- extendedWaitUntil:
+    visible:
+      id: "welcome-screen"
+    timeout: 30000
+
+- tapOn:
+    id: "login-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "email-input"
+    timeout: 10000
+
+- tapOn:
+    id: "email-input"
+- inputText: "${E2E_TEST_EMAIL}"
+
+- tapOn:
+    id: "password-input"
+- inputText: "${E2E_TEST_PASSWORD}"
+
+- hideKeyboard
+
+- tapOn:
+    id: "login-submit-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "monthly-calendar-screen"
+    timeout: 15000
+
+# 2. Ir al tab Progreso
+- tapOn:
+    id: "tab-progreso"
+
+- extendedWaitUntil:
+    visible:
+      id: "progress-screen"
+    timeout: 10000
+
+# 3. Validar tarjeta Cambio Físico -> PhysicalProgressScreen (PF-473)
+- scrollUntilVisible:
+    element:
+      id: "progress-item-physical"
+    direction: DOWN
+    timeout: 10000
+
+- tapOn:
+    id: "progress-item-physical"
+
+- extendedWaitUntil:
+    visible:
+      id: "physical-progress-screen"
+    timeout: 10000
+
+- tapOn:
+    id: "physical-progress-back-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "progress-screen"
+    timeout: 10000
+
+# 4. Validar toggle de ejercicios sin sesiones en ExerciseTrackingScreen (PF-473)
+- scrollUntilVisible:
+    element:
+      id: "progress-item-exercise"
+    direction: DOWN
+    timeout: 10000
+
+- tapOn:
+    id: "progress-item-exercise"
+
+- extendedWaitUntil:
+    visible:
+      id: "exercise-tracking-screen"
+    timeout: 10000
+
+- extendedWaitUntil:
+    visible:
+      id: "exercise-tracking-show-empty-toggle"
+    timeout: 10000
+
+- tapOn:
+    id: "exercise-tracking-show-empty-toggle"
+
+- tapOn:
+    id: "exercise-tracking-back-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "progress-screen"
+    timeout: 10000
+
+# 5. Validar leyenda flotante en HypertrophyVolumeScreen (PF-474)
+- scrollUntilVisible:
+    element:
+      id: "progress-item-hypertrophy"
+    direction: DOWN
+    timeout: 10000
+
+- tapOn:
+    id: "progress-item-hypertrophy"
+
+- extendedWaitUntil:
+    visible:
+      id: "hypertrophy-volume-screen"
+    timeout: 10000
+
+- tapOn:
+    id: "hypertrophy-info-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "hypertrophy-legend-card"
+    timeout: 5000
+
+- assertVisible:
+    id: "hypertrophy-legend-card"
+
+- tapOn:
+    id: "hypertrophy-legend-close-button"
+
+- assertNotVisible:
+    id: "hypertrophy-legend-card"
+
+- tapOn:
+    id: "hypertrophy-back-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "progress-screen"
+    timeout: 10000
+
+# 6. Validar navegación temporal en WeeklyProgress y DailyProgress (PF-474)
+- scrollUntilVisible:
+    element:
+      id: "progress-item-weekly"
+    direction: UP
+    timeout: 10000
+    optional: true
+
+- tapOn:
+    id: "progress-item-weekly"
+
+- extendedWaitUntil:
+    visible:
+      id: "weekly-progress-screen"
+    timeout: 10000
+
+- assertVisible:
+    id: "weekly-progress-prev-week"
+
+- tapOn:
+    id: "weekly-progress-prev-week"
+
+- tapOn:
+    id: "weekly-progress-back-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "progress-screen"
+    timeout: 10000
+
+- tapOn:
+    id: "progress-item-daily"
+
+- extendedWaitUntil:
+    visible:
+      id: "daily-progress-screen"
+    timeout: 10000
+
+- assertVisible:
+    id: "daily-progress-prev-day"
+
+- tapOn:
+    id: "daily-progress-prev-day"
+
+- tapOn:
+    id: "daily-progress-back-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "progress-screen"
+    timeout: 10000
+
+# 7. Cierre de sesión limpio
+- tapOn:
+    id: "tab-perfil"
+
+- scrollUntilVisible:
+    element:
+      id: "logout-button"
+    direction: DOWN
+    timeout: 10000
+
+- tapOn:
+    id: "logout-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "logout-confirm-button"
+    timeout: 5000
+
+- tapOn:
+    id: "logout-confirm-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "welcome-screen"
+    timeout: 10000
