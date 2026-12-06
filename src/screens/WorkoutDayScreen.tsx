@@ -24,6 +24,7 @@ const WorkoutDayScreen: React.FC<WorkoutDayScreenProps> = ({ navigation, route }
         selectedDate,
         isToday,
         isPendingPreviousWorkout,
+        isPastUnloggedDay,
         showManualFinishModal,
         setShowManualFinishModal,
         loading,
@@ -85,6 +86,7 @@ const WorkoutDayScreen: React.FC<WorkoutDayScreenProps> = ({ navigation, route }
                 workoutStats={workoutStats}
                 activeWorkout={activeWorkout}
                 isPendingPreviousWorkout={isPendingPreviousWorkout}
+                isPastUnloggedDay={isPastUnloggedDay}
                 onPress={handleMainButtonPress}
             />
 

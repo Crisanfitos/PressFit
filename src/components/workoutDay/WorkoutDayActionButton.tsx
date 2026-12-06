@@ -13,6 +13,7 @@ interface WorkoutDayActionButtonProps {
     workoutStats: WorkoutStats | null;
     activeWorkout: any;
     isPendingPreviousWorkout?: boolean;
+    isPastUnloggedDay?: boolean;
     onPress: () => void;
 }
 
@@ -22,13 +23,14 @@ export const WorkoutDayActionButton: React.FC<WorkoutDayActionButtonProps> = ({
     workoutStats,
     activeWorkout,
     isPendingPreviousWorkout = false,
+    isPastUnloggedDay = false,
     onPress,
 }) => {
     const { t } = useTranslation();
     const { theme } = useTheme();
     const { colors } = theme;
 
-    if ((!isToday && !isPendingPreviousWorkout) || !hasContent) {
+    if ((!isToday && !isPendingPreviousWorkout && !isPastUnloggedDay) || !hasContent) {
         return null;
     }
 
@@ -56,6 +58,7 @@ export const WorkoutDayActionButton: React.FC<WorkoutDayActionButtonProps> = ({
         if (isPendingPreviousWorkout) return 'done-all';
         if (workoutStats?.isCompleted) return 'edit';
         if (activeWorkout) return 'play-arrow';
+        if (isPastUnloggedDay) return 'history';
         return 'play-circle-filled';
     };
 
@@ -68,6 +71,9 @@ export const WorkoutDayActionButton: React.FC<WorkoutDayActionButtonProps> = ({
         }
         if (activeWorkout) {
             return t('workout.continueWorkout', 'Continuar Entrenamiento');
+        }
+        if (isPastUnloggedDay) {
+            return t('workout.logPastWorkout', 'Registrar entrenamiento pasado');
         }
         return t('workout.startWorkout', 'Empezar Entrenamiento');
     };

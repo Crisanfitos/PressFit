@@ -33,7 +33,7 @@ type WorkoutScreenProps = {
 
 const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ navigation, route }) => {
     const { t } = useTranslation();
-    const { routineDayId, dayName, workoutId: initialWorkoutId, dayOfWeek, mode: navMode } = route.params || {};
+    const { routineDayId, dayName, workoutId: initialWorkoutId, dayOfWeek, mode: navMode, allowRetroactive } = route.params || {};
     const { colors } = useTheme().theme;
     const user = useContext(AuthContext)?.user;
     const alertContext = useContext(AlertContext);
@@ -64,7 +64,7 @@ const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ navigation, route }) => {
         reloadExercises,
         activePRCelebration,
         dismissPRCelebration,
-    } = useWorkoutController(initialWorkoutId || null, routineDayId, user?.id || '', dayOfWeek || 0, navMode === 'edit');
+    } = useWorkoutController(initialWorkoutId || null, routineDayId, user?.id || '', dayOfWeek || 0, navMode === 'edit', Boolean(allowRetroactive));
 
     const [shareModalVisible, setShareModalVisible] = useState(false);
     const [shareCardData, setShareCardData] = useState<SocialCardData | null>(null);

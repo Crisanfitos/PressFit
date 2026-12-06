@@ -12,7 +12,8 @@ export const useWorkoutController = (
     routineDayId: string,
     userId: string,
     dayOfWeek: number,
-    isEditingTemplate: boolean = false
+    isEditingTemplate: boolean = false,
+    allowRetroactive: boolean = false
 ) => {
     const timerHook = useWorkoutTimer();
     const prHook = useWorkoutPR(userId);
@@ -31,6 +32,7 @@ export const useWorkoutController = (
         userId,
         dayOfWeek,
         isEditingTemplate,
+        allowRetroactive,
         loadExercises: loadExercisesProxy,
         timer: timerHook.timer,
         setTimer: timerHook.setTimer,
