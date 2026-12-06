@@ -18,6 +18,7 @@ export const linkingConfig: LinkingOptions<any> = {
                     RoutineDetail: 'routine/:routineId',
                     ExerciseCatalog: 'exercise-catalog',
                     PresetRoutines: 'preset-routines',
+                    SwapExercise: 'swap-exercise/:routineDayId',
                 },
             },
             Progreso: {
@@ -36,6 +37,8 @@ export const linkingConfig: LinkingOptions<any> = {
                 screens: {
                     ProfileMain: 'profile',
                     PhysicalProgress: 'profile/physical',
+                    PlateSettings: 'profile/plates',
+                    DataManagement: 'profile/data-management',
                 },
             },
             Welcome: 'welcome',

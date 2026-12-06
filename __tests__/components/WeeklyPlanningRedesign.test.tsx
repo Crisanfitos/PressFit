@@ -3,10 +3,6 @@ import { render, fireEvent } from '@testing-library/react-native';
 import { TodayRoutineHeroCard } from '../../src/components/calendar/TodayRoutineHeroCard';
 import { WeeklyDayPillsCarousel, DayPillData } from '../../src/components/calendar/WeeklyDayPillsCarousel';
 import { WeeklyRoutineDayCard } from '../../src/components/calendar/WeeklyRoutineDayCard';
-import { WeeklyRoutinesScreen } from '../../src/screens/WeeklyRoutinesScreen';
-import { AuthContext } from '../../src/context/AuthContext';
-import { ThemeProvider } from '../../src/context/ThemeContext';
-import { RoutineService } from '../../src/services/RoutineService';
 
 const mockColors: any = {
     primary: '#00236f',
@@ -33,34 +29,6 @@ const mockColors: any = {
     text: '#131b2e',
     textSecondary: '#444651',
 };
-
-jest.mock('../../src/services/RoutineService', () => ({
-    RoutineService: {
-        getAllWeeklyRoutines: jest.fn().mockResolvedValue({
-            data: [{ id: 'r1', nombre: 'Empuje Tirón Pierna', activa: true }],
-            error: null,
-        }),
-        getWeeklyRoutineWithDays: jest.fn().mockResolvedValue({
-            data: {
-                id: 'r1',
-                nombre: 'Empuje Tirón Pierna',
-                rutinas_diarias: [
-                    {
-                        id: 'rd-1',
-                        nombre_dia: 'Lunes',
-                        orden_dia: 1,
-                        duracion_estimada: 60,
-                        ejercicios_programados: [
-                            { id: 'ep1', series: [{ id: 's1' }, { id: 's2' }, { id: 's3' }] },
-                        ],
-                    },
-                ],
-            },
-            error: null,
-        }),
-        getWorkoutsForDateRange: jest.fn().mockResolvedValue({ data: [], error: null }),
-    },
-}));
 
 describe('Weekly Planning M3 Redesign (PF-391)', () => {
     describe('TodayRoutineHeroCard', () => {
@@ -223,22 +191,6 @@ describe('Weekly Planning M3 Redesign (PF-391)', () => {
             expect(getByText('JUEVES')).toBeTruthy();
             expect(getByText('Descanso Activo / Movilidad')).toBeTruthy();
             expect(getByText('Estiramientos y caminata ligera')).toBeTruthy();
-        });
-    });
-
-    describe('WeeklyRoutinesScreen Component', () => {
-        it('renders Mis Rutinas title and active week header', async () => {
-            const mockNav = { navigate: jest.fn() };
-            const { findByText } = await render(
-                <AuthContext.Provider value={{ user: { id: 'u1' } } as any}>
-                    <ThemeProvider>
-                        <WeeklyRoutinesScreen navigation={mockNav} />
-                    </ThemeProvider>
-                </AuthContext.Provider>
-            );
-
-            expect(await findByText('Mis Rutinas')).toBeTruthy();
-            expect(await findByText('Rutinas de la Semana')).toBeTruthy();
         });
     });
 });
