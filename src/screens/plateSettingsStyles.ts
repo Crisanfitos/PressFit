@@ -69,6 +69,11 @@ export const styles = StyleSheet.create({
     fontSize: 14,
     fontWeight: '600',
   },
+  unitHint: {
+    fontSize: 12,
+    marginTop: 8,
+    lineHeight: 17,
+  },
   presetsGrid: {
     flexDirection: 'row',
     flexWrap: 'wrap',

@@ -45,6 +45,9 @@ describe('PlateSettingsScreen Component Tests (PF-320)', () => {
     expect(getByText('Discos y Barras')).toBeTruthy();
     expect(getByTestId('unit-selector-kg')).toBeTruthy();
     expect(getByTestId('unit-selector-lb')).toBeTruthy();
+    expect(getByTestId('plate-settings-unit-hint').props.children).toBe(
+      'Sincronizada con tus Preferencias de Gimnasio para entrenamientos y cálculo de barra/discos.'
+    );
     expect(getByTestId('bar-preset-20')).toBeTruthy();
     expect(getByTestId('bar-preset-15')).toBeTruthy();
     expect(getByTestId('bar-preset-10')).toBeTruthy();
@@ -68,6 +71,9 @@ describe('PlateSettingsScreen Component Tests (PF-320)', () => {
     expect(getByText('Plates & Barbells')).toBeTruthy();
     expect(getByText('Kilograms (kg)')).toBeTruthy();
     expect(getByText('Pounds (lb)')).toBeTruthy();
+    expect(getByTestId('plate-settings-unit-hint').props.children).toBe(
+      'Synced with your Gym Preferences for workouts and barbell/plate calculations.'
+    );
     expect(getByText('Default Barbell Weight')).toBeTruthy();
     expect(getByText('Standard Olympic')).toBeTruthy();
     expect(getByText('Technical Olympic')).toBeTruthy();
