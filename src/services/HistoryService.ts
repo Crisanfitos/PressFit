@@ -142,4 +142,35 @@ export const HistoryService = {
             return { data: null, error };
         }
     },
+
+    async getCompletedWorkoutsHistory(userId: string): Promise<ServiceResponse<WorkoutSession[]>> {
+        try {
+            const { data, error } = await supabase
+                .from('rutinas_diarias')
+                .select(`
+          id,
+          nombre_dia,
+          hora_inicio,
+          hora_fin,
+          fecha_dia,
+          rutina_semanal:rutinas_semanales!inner(usuario_id),
+          ejercicios_programados (
+            *,
+            ejercicio:ejercicios (*),
+            series (*)
+          )
+        `)
+                .eq('rutina_semanal.usuario_id', userId)
+                .not('fecha_dia', 'is', null)
+                .not('hora_fin', 'is', null)
+                .order('fecha_dia', { ascending: false })
+                .limit(365);
+
+            if (error) throw error;
+            return { data, error: null };
+        } catch (error) {
+            LogService.error('Error fetching completed workouts history:', error);
+            return { data: null, error };
+        }
+    },
 };

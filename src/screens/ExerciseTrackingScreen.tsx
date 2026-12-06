@@ -58,6 +58,7 @@ const ExerciseTrackingScreen: React.FC<ExerciseTrackingScreenProps> = ({ navigat
     const [exercises, setExercises] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
     const [searchQuery, setSearchQuery] = useState('');
+    const [showEmpty, setShowEmpty] = useState(false);
 
     useEffect(() => {
         const loadExercises = async () => {
@@ -75,11 +76,23 @@ const ExerciseTrackingScreen: React.FC<ExerciseTrackingScreenProps> = ({ navigat
         loadExercises();
     }, [user?.id]);
 
+    const emptyExercisesCount = useMemo(
+        () => exercises.filter((e) => typeof e.sessionCount === 'number' && e.sessionCount === 0).length,
+        [exercises]
+    );
+
     const filteredExercises = useMemo(() => {
-        if (!searchQuery) return exercises;
         const lower = searchQuery.toLowerCase();
-        return exercises.filter((e) => e.titulo.toLowerCase().includes(lower));
-    }, [exercises, searchQuery]);
+        return exercises.filter((e) => {
+            if (!showEmpty && typeof e.sessionCount === 'number' && e.sessionCount === 0) {
+                return false;
+            }
+            if (searchQuery && !(e.titulo || '').toLowerCase().includes(lower)) {
+                return false;
+            }
+            return true;
+        });
+    }, [exercises, searchQuery, showEmpty]);
 
     const styles = useMemo(
         () =>
@@ -133,6 +146,29 @@ const ExerciseTrackingScreen: React.FC<ExerciseTrackingScreenProps> = ({ navigat
                     fontSize: 12,
                     color: colors.onSurfaceVariant,
                     fontWeight: '500',
+                },
+                emptyToggleChip: {
+                    paddingHorizontal: 10,
+                    paddingVertical: 5,
+                    borderRadius: 12,
+                    borderWidth: 1,
+                    borderColor: colors.outlineVariant,
+                    backgroundColor: colors.surfaceContainerLow,
+                },
+                emptyToggleChipActive: {
+                    borderColor: colors.primary,
+                    backgroundColor: `${colors.primary}18`,
+                },
+                emptyToggleText: {
+                    fontSize: 11,
+                    fontWeight: '600',
+                    color: colors.onSurfaceVariant,
+                },
+                exerciseMetaBadge: {
+                    fontSize: 11,
+                    fontWeight: '600',
+                    color: colors.primary,
+                    marginTop: 2,
                 },
                 // ─── List ────────────────────────────────────────────
                 loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
@@ -235,6 +271,23 @@ const ExerciseTrackingScreen: React.FC<ExerciseTrackingScreenProps> = ({ navigat
                         {formatMuscle(item.musculos_primarios)}
                     </Text>
                 )}
+                {typeof item.sessionCount === 'number' && (
+                    <Text
+                        style={[
+                            styles.exerciseMetaBadge,
+                            item.sessionCount === 0 && { color: colors.onSurfaceVariant },
+                        ]}
+                        numberOfLines={1}
+                    >
+                        {item.sessionCount > 0
+                            ? `${
+                                  item.sessionCount === 1
+                                      ? `1 ${t('progress.sessionSingular', 'sesión')}`
+                                      : `${item.sessionCount} ${t('progress.sessionPlural', 'sesiones')}`
+                              }${item.lastWeight ? ` • ${item.lastWeight} kg` : ''}`
+                            : t('progress.noSessionsYet', '0 sesiones')}
+                    </Text>
+                )}
             </View>
             <MaterialIcons
                 name="arrow-forward-ios"
@@ -294,6 +347,24 @@ const ExerciseTrackingScreen: React.FC<ExerciseTrackingScreenProps> = ({ navigat
                             ? t('progress.exerciseCountSingular', '1 ejercicio')
                             : t('progress.exerciseCountPlural', '{{count}} ejercicios', { count: filteredExercises.length })}
                     </Text>
+                    <TouchableOpacity
+                        testID="exercise-tracking-show-empty-toggle"
+                        style={[styles.emptyToggleChip, showEmpty && styles.emptyToggleChipActive]}
+                        onPress={() => setShowEmpty((prev) => !prev)}
+                        activeOpacity={0.75}
+                    >
+                        <Text
+                            style={[
+                                styles.emptyToggleText,
+                                showEmpty && { color: colors.primary },
+                            ]}
+                        >
+                            {showEmpty
+                                ? t('progress.hideEmptyExercises', 'Ocultar sin sesiones')
+                                : t('progress.showEmptyExercises', 'Mostrar sin sesiones')}
+                            {emptyExercisesCount > 0 ? ` (${emptyExercisesCount})` : ''}
+                        </Text>
+                    </TouchableOpacity>
                 </View>
             )}
 

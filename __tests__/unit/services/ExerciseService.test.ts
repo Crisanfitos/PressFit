@@ -332,6 +332,75 @@ describe('ExerciseService Unit Tests (PF-245)', () => {
       expect(res.data).toBeNull();
       expect(res.error).toBeDefined();
     });
+
+    it('computes real sessionCount excluding template rows (fecha_dia: null) and attaches lastWeight (PF-473)', async () => {
+      const mockSeriesData = [
+        {
+          peso_utilizado: 80,
+          ejercicio_programado: {
+            ejercicio_id: 'ex-1',
+            rutina_diaria: {
+              id: 'rd-tpl-1',
+              fecha_dia: null,
+              hora_fin: null,
+              completada: false,
+              rutina_semanal: { usuario_id: 'user-1' },
+            },
+          },
+        },
+        {
+          peso_utilizado: 90,
+          ejercicio_programado: {
+            ejercicio_id: 'ex-2',
+            rutina_diaria: {
+              id: 'rd-logged-1',
+              fecha_dia: '2026-12-01',
+              hora_fin: '2026-12-01T11:00:00Z',
+              completada: true,
+              rutina_semanal: { usuario_id: 'user-1' },
+            },
+          },
+        },
+      ];
+
+      (supabase.from as jest.Mock)
+        .mockReturnValueOnce({
+          select: jest.fn().mockReturnValueOnce({
+            not: jest.fn().mockResolvedValueOnce({ data: mockSeriesData, error: null }),
+          }),
+        })
+        .mockReturnValueOnce({
+          select: jest.fn().mockReturnValueOnce({
+            in: jest.fn().mockReturnValueOnce({
+              order: jest.fn().mockResolvedValueOnce({
+                data: [
+                  { id: 'ex-1', titulo: 'Curl Z' },
+                  { id: 'ex-2', titulo: 'Press Banca' },
+                ],
+                error: null,
+              }),
+            }),
+          }),
+        });
+
+      const res = await ExerciseService.getUserExercisesWithProgress('user-1');
+      expect(res.error).toBeNull();
+      expect(res.data?.[0]).toEqual(
+        expect.objectContaining({
+          id: 'ex-2',
+          sessionCount: 1,
+          lastWeight: 90,
+          lastSessionDate: '2026-12-01',
+        })
+      );
+      expect(res.data?.[1]).toEqual(
+        expect.objectContaining({
+          id: 'ex-1',
+          sessionCount: 0,
+          lastWeight: null,
+        })
+      );
+    });
   });
 
   describe('updateCustomExercise (PF-247, PF-289)', () => {

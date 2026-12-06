@@ -38,13 +38,18 @@ const ProgressScreen: React.FC<ProgressScreenProps> = ({ navigation }) => {
     const { colors } = theme;
     const authContext = useContext(AuthContext);
     const user = authContext?.user;
-    const { weeklyStats, fetchWeeklyProgress } = useProgressController(user?.id);
+    const { weeklyStats, completedSessions, fetchWeeklyProgress, fetchCompletedSessions, loading } =
+        useProgressController(user?.id) as any;
 
     const [timeframe, setTimeframe] = useState<Timeframe>('1M');
 
     useEffect(() => {
-        fetchWeeklyProgress();
-    }, [fetchWeeklyProgress]);
+        if (typeof fetchCompletedSessions === 'function') {
+            fetchCompletedSessions();
+        } else {
+            fetchWeeklyProgress();
+        }
+    }, [fetchCompletedSessions, fetchWeeklyProgress]);
 
     useEffect(() => {
         AsyncStorage.getItem(TIMEFRAME_STORAGE_KEY)
@@ -61,9 +66,11 @@ const ProgressScreen: React.FC<ProgressScreenProps> = ({ navigation }) => {
         AsyncStorage.setItem(TIMEFRAME_STORAGE_KEY, tf).catch(() => {});
     };
 
+    const sourceSessions = completedSessions ?? weeklyStats;
+
     const filteredSessions = useMemo(() => {
-        return filterSessionsByTimeframe(weeklyStats, timeframe);
-    }, [weeklyStats, timeframe]);
+        return filterSessionsByTimeframe(sourceSessions, timeframe);
+    }, [sourceSessions, timeframe]);
 
     const latestPR = useMemo(() => findLatestPRSet(filteredSessions), [filteredSessions]);
     const dailyLoad = useMemo(() => buildDailyLoad(filteredSessions), [filteredSessions]);
@@ -87,6 +94,7 @@ const ProgressScreen: React.FC<ProgressScreenProps> = ({ navigation }) => {
         { icon: 'calendar-view-month', title: t('progress.monthly'), subtitle: t('progress.monthlySubtitle'), screen: 'MonthlyProgress', testID: 'progress-item-monthly' },
         { icon: 'date-range', title: t('progress.weekly'), subtitle: t('progress.weeklySubtitle'), screen: 'WeeklyProgress', testID: 'progress-item-weekly' },
         { icon: 'today', title: t('progress.daily'), subtitle: t('progress.dailySubtitle'), screen: 'DailyProgress', testID: 'progress-item-daily' },
+        { icon: 'accessibility-new', title: t('progress.physical', 'Cambio Físico'), subtitle: t('progress.physicalSubtitle', 'Peso corporal y galería de fotos'), screen: 'PhysicalProgress', testID: 'progress-item-physical' },
         { icon: 'fitness-center', title: t('progress.exercise'), subtitle: t('progress.exerciseSubtitle'), screen: 'ExerciseTracking', testID: 'progress-item-exercise' },
         { icon: 'bar-chart', title: t('progress.hypertrophy', 'Volumen de Hipertrofia'), subtitle: t('progress.hypertrophySubtitle', 'Series efectivas semanales vs MEV / MAV / MRV'), screen: 'HypertrophyVolume', testID: 'progress-item-hypertrophy' },
     ];
@@ -160,6 +168,43 @@ const ProgressScreen: React.FC<ProgressScreenProps> = ({ navigation }) => {
                 },
                 itemTitle: { fontSize: 18, fontWeight: 'bold', color: colors.text },
                 itemSubtitle: { fontSize: 14, color: colors.textSecondary },
+                emptyTimeframeCard: {
+                    flexDirection: 'row',
+                    alignItems: 'center',
+                    justifyContent: 'space-between',
+                    borderRadius: 14,
+                    backgroundColor: colors.surface,
+                    borderWidth: 1,
+                    borderColor: colors.border,
+                    paddingHorizontal: 14,
+                    paddingVertical: 12,
+                    marginBottom: 16,
+                    gap: 12,
+                },
+                emptyTimeframeTextCol: {
+                    flex: 1,
+                },
+                emptyTimeframeTitle: {
+                    fontSize: 14,
+                    fontWeight: '700',
+                    color: colors.text,
+                },
+                emptyTimeframeSubtitle: {
+                    fontSize: 12,
+                    color: colors.textSecondary,
+                    marginTop: 2,
+                },
+                emptyTimeframeButton: {
+                    paddingVertical: 7,
+                    paddingHorizontal: 12,
+                    borderRadius: 10,
+                    backgroundColor: colors.primary,
+                },
+                emptyTimeframeButtonText: {
+                    fontSize: 12,
+                    fontWeight: '700',
+                    color: getContrastOnPrimary(colors),
+                },
             }),
         [colors]
     );
@@ -195,6 +240,32 @@ const ProgressScreen: React.FC<ProgressScreenProps> = ({ navigation }) => {
             <ScrollView style={styles.scrollView}>
                 {latestPR && <PRGlowCard pr={latestPR} onPressShare={handleSharePR} />}
                 {(filteredSessions?.length || 0) > 0 && <WeeklyLoadChart bars={dailyLoad} />}
+                {!loading && (filteredSessions?.length || 0) === 0 && (
+                    <View style={styles.emptyTimeframeCard} testID="progress-timeframe-empty-card">
+                        <View style={styles.emptyTimeframeTextCol}>
+                            <Text style={styles.emptyTimeframeTitle}>
+                                {t('progress.noSessionsInTimeframe', {
+                                    timeframe: timeframe === 'ALL' ? t('common.all', 'Todo') : timeframe,
+                                    defaultValue: `Sin sesiones en el período ${timeframe === 'ALL' ? 'Todo' : timeframe}`,
+                                })}
+                            </Text>
+                            <Text style={styles.emptyTimeframeSubtitle}>
+                                {t('progress.tryBroaderTimeframe', 'Prueba ampliar el rango temporal o registra un entrenamiento.')}
+                            </Text>
+                        </View>
+                        {timeframe !== 'ALL' && (
+                            <TouchableOpacity
+                                testID="progress-timeframe-expand-all"
+                                style={styles.emptyTimeframeButton}
+                                onPress={() => handleSelectTimeframe('ALL')}
+                            >
+                                <Text style={styles.emptyTimeframeButtonText}>
+                                    {t('progress.viewAllHistory', 'Ver todo')}
+                                </Text>
+                            </TouchableOpacity>
+                        )}
+                    </View>
+                )}
                 {progressItems.map((item, index) => (
                     <TouchableOpacity
                         key={index}

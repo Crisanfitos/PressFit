@@ -155,5 +155,29 @@ describe('ExerciseTrackingScreen Component - PF-394 M3 Redesign', () => {
             expect(getByText('Deltoids')).toBeTruthy();
         });
     });
+
+    it('hides 0-session exercises by default and reveals them via show-empty toggle (PF-473)', async () => {
+        (ExerciseService.getUserExercisesWithProgress as jest.Mock).mockResolvedValue({
+            data: [
+                { id: 'ex-1', titulo: 'Press de Banca', musculos_primarios: 'Pectoral', sessionCount: 3, lastWeight: 85 },
+                { id: 'ex-2', titulo: 'Curl con Barra Z', musculos_primarios: 'Bíceps', sessionCount: 0, lastWeight: null },
+            ],
+            error: null,
+        });
+
+        const { getByText, queryByText, getByTestId } = await renderScreen();
+        await waitFor(() => {
+            expect(getByText('Press de Banca')).toBeTruthy();
+            expect(getByText('3 sesiones • 85 kg')).toBeTruthy();
+            expect(queryByText('Curl con Barra Z')).toBeNull();
+        });
+
+        await fireEvent.press(getByTestId('exercise-tracking-show-empty-toggle'));
+
+        await waitFor(() => {
+            expect(getByText('Curl con Barra Z')).toBeTruthy();
+            expect(getByText('0 sesiones')).toBeTruthy();
+        });
+    });
 });
 

@@ -33,6 +33,7 @@ interface ProcessedMonthlyData {
 export const useProgressController = (userId: string | undefined) => {
     const [dailyStats, setDailyStats] = useState<DailyStats | null>(null);
     const [weeklyStats, setWeeklyStats] = useState<any[] | null>(null);
+    const [completedSessions, setCompletedSessions] = useState<any[] | null>(null);
     const [monthlyStats, setMonthlyStats] = useState<any[] | null>(null);
     const [processedMonthlyData, setProcessedMonthlyData] = useState<ProcessedMonthlyData | null>(null);
     const [progressPhotos, setProgressPhotos] = useState<any[]>([]);
@@ -74,6 +75,22 @@ export const useProgressController = (userId: string | undefined) => {
             setWeeklyStats(data || []);
         } catch (error) {
             LogService.error('Error fetching weekly progress:', error);
+        } finally {
+            setLoading(false);
+        }
+    }, [userId]);
+
+    const fetchCompletedSessions = useCallback(async () => {
+        if (!userId) return;
+        setLoading(true);
+        try {
+            const res =
+                typeof HistoryService.getCompletedWorkoutsHistory === 'function'
+                    ? await HistoryService.getCompletedWorkoutsHistory(userId)
+                    : await HistoryService.getWeeklyProgress(userId);
+            setCompletedSessions(res?.data || []);
+        } catch (error) {
+            LogService.error('Error fetching completed sessions:', error);
         } finally {
             setLoading(false);
         }
@@ -245,12 +262,14 @@ export const useProgressController = (userId: string | undefined) => {
         loading,
         dailyStats,
         weeklyStats,
+        completedSessions,
         monthlyStats,
         processedMonthlyData,
         progressPhotos,
         exerciseHistory,
         fetchDailyProgress,
         fetchWeeklyProgress,
+        fetchCompletedSessions,
         fetchMonthlyProgress,
         fetchMonthlyProgressByDate,
         fetchPhotos,

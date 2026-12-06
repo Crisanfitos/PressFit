@@ -1,6 +1,8 @@
 import React from 'react';
-import { render, fireEvent } from '@testing-library/react-native';
+import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import ProgressScreen from '../../src/screens/ProgressScreen';
+import { AuthContext } from '../../src/context/AuthContext';
+import { HistoryService } from '../../src/services/HistoryService';
 
 describe('ProgressScreen Component (RNTL)', () => {
     const mockNavigation = { navigate: jest.fn() } as any;
@@ -42,9 +44,43 @@ describe('ProgressScreen Component (RNTL)', () => {
         expect(card).toBeTruthy();
         expect(getByText('Series efectivas semanales vs MEV / MAV / MRV')).toBeTruthy();
 
-        // Check that chevron icons exist for each navigation item (5 total)
+        // Check that chevron icons exist for each navigation item (6 total including PhysicalProgress)
         const chevrons = getAllByTestId('icon-arrow-forward-ios');
-        expect(chevrons.length).toBe(5);
+        expect(chevrons.length).toBe(6);
+    });
+
+    it('renders PhysicalProgress card and navigates to PhysicalProgress screen (PF-473)', async () => {
+        const { getByTestId, getByText } = await render(
+            <ProgressScreen navigation={mockNavigation} />
+        );
+
+        expect(getByText('Cambio Físico')).toBeTruthy();
+        await fireEvent.press(getByTestId('progress-item-physical'));
+        expect(mockNavigation.navigate).toHaveBeenCalledWith('PhysicalProgress');
+    });
+
+    it('shows timeframe empty feedback card and switches to ALL when quick expand CTA is pressed (PF-473)', async () => {
+        const historySpy = jest.spyOn(HistoryService, 'getCompletedWorkoutsHistory').mockResolvedValue({
+            data: [],
+            error: null,
+        });
+
+        const { getByTestId, queryByTestId } = await render(
+            <AuthContext.Provider value={{ user: { id: 'u1' } } as any}>
+                <ProgressScreen navigation={mockNavigation} />
+            </AuthContext.Provider>
+        );
+
+        await waitFor(() => {
+            expect(getByTestId('progress-timeframe-empty-card')).toBeTruthy();
+        });
+
+        await fireEvent.press(getByTestId('progress-timeframe-expand-all'));
+
+        await waitFor(() => {
+            expect(queryByTestId('progress-timeframe-expand-all')).toBeNull();
+        });
+        historySpy.mockRestore();
     });
 
     it('renders interactive timeframe selector chips and updates selection (PF-439)', async () => {
