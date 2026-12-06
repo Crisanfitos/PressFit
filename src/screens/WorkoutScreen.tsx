@@ -40,7 +40,7 @@ const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ navigation, route }) => {
     const showToast = alertContext?.showToast;
 
     useEffect(() => {
-        if (routineDayId || initialWorkoutId) {
+        if (navMode !== 'edit' && (routineDayId || initialWorkoutId)) {
             saveActiveWorkoutParams({ routineDayId, workoutId: initialWorkoutId, dayName, dayOfWeek, mode: navMode });
         }
     }, [routineDayId, initialWorkoutId, dayName, dayOfWeek, navMode]);
@@ -77,6 +77,7 @@ const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ navigation, route }) => {
     const state = useWorkoutScreenState({
         controllerLoading,
         mode,
+        isEditingTemplate: navMode === 'edit',
         exercises,
         addSets,
         updateSet,
@@ -267,12 +268,20 @@ const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ navigation, route }) => {
                 onFinish={handleFinishWorkout}
                 saving={state.saving}
                 mode={mode}
+                isEditingTemplate={isStructureEditable}
+                onAddExercise={isStructureEditable ? navigateToExerciseLibrary : undefined}
             />
             <KeyboardAwareContainer style={{ flex: 1 }} contentContainerStyle={{ paddingBottom: 100, flexGrow: 1 }} showsVerticalScrollIndicator={false} keyboardShouldPersistTaps="handled" nestedScrollEnabled={true}>
                 <View style={styles.scrollView}>
                     {previousWorkout?.isStale && <StaleWarningBanner daysDiff={previousWorkout.days_diff} />}
                     {exercises.length === 0 ? (
-                        <WorkoutPlaceholder isStructureEditable={isStructureEditable} colors={colors} t={(k, def) => t(k, { defaultValue: def })} onAddExercise={navigateToExerciseLibrary} />
+                        <WorkoutPlaceholder
+                            isStructureEditable={isStructureEditable}
+                            canAddExercise={isStructureEditable || mode === 'ACTIVE'}
+                            colors={colors}
+                            t={(k, def) => t(k, { defaultValue: def })}
+                            onAddExercise={navigateToExerciseLibrary}
+                        />
                     ) : (
                         exercises.map((exercise, index) => (
                             <ExerciseCard
@@ -308,7 +317,7 @@ const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ navigation, route }) => {
                             />
                         ))
                     )}
-                    {isStructureEditable && exercises.length > 0 && (
+                    {(isStructureEditable || mode === 'ACTIVE') && exercises.length > 0 && (
                         <View style={styles.addExerciseBottomContainer}>
                             <TouchableOpacity
                                 testID="add-exercise-bottom-button"
@@ -323,7 +332,9 @@ const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ navigation, route }) => {
                             >
                                 <MaterialIcons name="add-circle" size={20} color={colors.primary} />
                                 <Text style={[styles.addExerciseBottomText, { color: colors.onSurface || colors.text }]}>
-                                    {t('workout.addExerciseToRoutine', 'Agregar Ejercicio a la Rutina')}
+                                    {isStructureEditable
+                                        ? t('workout.addExerciseToRoutine', 'Agregar Ejercicio a la Rutina')
+                                        : t('workout.addExercise', 'Añadir Ejercicio')}
                                 </Text>
                             </TouchableOpacity>
                         </View>
@@ -332,13 +343,6 @@ const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ navigation, route }) => {
                     <View style={{ height: 100 }} />
                 </View>
             </KeyboardAwareContainer>
-            {isStructureEditable && exercises.length > 0 && (
-                <TouchableOpacity testID="add-exercise-fab" style={styles.fab} onPress={navigateToExerciseLibrary}>
-                    <View style={[styles.fabButton, { backgroundColor: colors.primary }]}>
-                        <MaterialIcons name="add" size={24} color={colors.background} />
-                    </View>
-                </TouchableOpacity>
-            )}
             <WorkoutModals
                 modalVisible={state.modalVisible}
                 setsToAdd={state.setsToAdd}
@@ -350,6 +354,7 @@ const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ navigation, route }) => {
                 restTimerVisible={state.restTimerVisible}
                 onRestTimerDismiss={state.handleRestTimerDismiss}
                 onRestTimerStop={state.handleRestTimerStop}
+                isEditingTemplate={isStructureEditable}
                 plateCalculatorVisible={state.plateCalculatorVisible}
                 plateCalculatorWeight={state.plateCalculatorWeight}
                 onClosePlateCalculator={state.handleClosePlateCalculator}
@@ -376,8 +381,6 @@ const styles = StyleSheet.create({
     container: { flex: 1 },
     loadingContainer: { flex: 1, justifyContent: 'center', alignItems: 'center' },
     scrollView: { flex: 1, paddingHorizontal: 16, paddingTop: 16 },
-    fab: { position: 'absolute', bottom: 90, right: 16, shadowColor: '#000', shadowOffset: { width: 0, height: 4 }, shadowOpacity: 0.3, shadowRadius: 4.65, elevation: 8 },
-    fabButton: { width: 56, height: 56, borderRadius: 28, alignItems: 'center', justifyContent: 'center' },
     addExerciseBottomContainer: {
         paddingVertical: 12,
         alignItems: 'center',

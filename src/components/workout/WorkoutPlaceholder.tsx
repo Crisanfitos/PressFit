@@ -2,9 +2,11 @@ import React from 'react';
 import { View, Text, TouchableOpacity, StyleSheet } from 'react-native';
 import { MaterialIcons } from '@expo/vector-icons';
 import { ThemeColors } from '../../types/theme';
+import { getContrastOnPrimary } from '../../theme/colors';
 
 export interface WorkoutPlaceholderProps {
     isStructureEditable: boolean;
+    canAddExercise?: boolean;
     colors: ThemeColors;
     t: (key: string, defaultValue?: string) => string;
     onAddExercise: () => void;
@@ -12,10 +14,13 @@ export interface WorkoutPlaceholderProps {
 
 export const WorkoutPlaceholder: React.FC<WorkoutPlaceholderProps> = ({
     isStructureEditable,
+    canAddExercise,
     colors,
     t,
     onAddExercise,
 }) => {
+    const showAddButton = canAddExercise ?? isStructureEditable;
+    const onPrimary = getContrastOnPrimary(colors);
     return (
         <View style={styles.placeholderContainer}>
             <View style={[styles.placeholderIconContainer, { backgroundColor: `${colors.primary}20` }]}>
@@ -24,16 +29,16 @@ export const WorkoutPlaceholder: React.FC<WorkoutPlaceholderProps> = ({
             <Text style={[styles.placeholderTitle, { color: colors.text }]}>¡Día libre de ejercicios!</Text>
             <Text style={[styles.placeholderText, { color: colors.textSecondary }]}>
                 {t('workout.noScheduledExercises', 'No hay ejercicios programados.')}
-                {isStructureEditable && ' Añade ejercicios para comenzar.'}
+                {showAddButton && ' Añade ejercicios para comenzar.'}
             </Text>
-            {isStructureEditable && (
+            {showAddButton && (
                 <TouchableOpacity
                     testID="add-exercise-button"
                     style={[styles.addExerciseButton, { backgroundColor: colors.primary }]}
                     onPress={onAddExercise}
                 >
-                    <MaterialIcons name="add" size={24} color={colors.background} />
-                    <Text style={[styles.addExerciseButtonText, { color: colors.background }]}>
+                    <MaterialIcons name="add" size={24} color={onPrimary} />
+                    <Text style={[styles.addExerciseButtonText, { color: onPrimary }]}>
                         {t('workout.addExercise', 'Añadir Ejercicio')}
                     </Text>
                 </TouchableOpacity>

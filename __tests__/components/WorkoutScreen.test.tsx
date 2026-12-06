@@ -2,9 +2,18 @@ import React from 'react';
 import { render, fireEvent, waitFor } from '@testing-library/react-native';
 import WorkoutScreen from '../../src/screens/WorkoutScreen';
 import { useWorkoutController } from '../../src/controllers/useWorkoutController';
+import { saveActiveWorkoutParams } from '../../src/services/TimerNotificationService';
 import { Alert } from 'react-native';
 
 jest.mock('../../src/controllers/useWorkoutController');
+jest.mock('../../src/services/TimerNotificationService', () => ({
+  ...jest.requireActual('../../src/services/TimerNotificationService'),
+  saveActiveWorkoutParams: jest.fn(),
+  checkActiveRestTimer: jest.fn().mockResolvedValue({ active: false }),
+  getActiveWorkoutParams: jest.fn().mockResolvedValue(null),
+  finishActiveRestTimer: jest.fn(),
+  discardActiveRestTimer: jest.fn(),
+}));
 
 const mockUseWorkoutController = useWorkoutController as jest.MockedFunction<typeof useWorkoutController>;
 
@@ -298,5 +307,34 @@ describe('WorkoutScreen Component (RNTL)', () => {
       workoutId: 'w-101',
       oldExercise: expect.objectContaining({ id: 'ex-item-1' }),
     }));
+  });
+
+  it('shows add-exercise-bottom-button in ACTIVE mode and saves active workout params (PF-470)', async () => {
+    const { getByTestId } = await render(
+      <WorkoutScreen navigation={mockNavigation} route={activeRoute} />
+    );
+
+    expect(saveActiveWorkoutParams).toHaveBeenCalledWith(expect.objectContaining({
+      routineDayId: 'day-1',
+    }));
+
+    const addBottomBtn = getByTestId('add-exercise-bottom-button');
+    expect(addBottomBtn).toBeTruthy();
+    await fireEvent.press(addBottomBtn);
+
+    expect(mockNavigation.navigate).toHaveBeenCalledWith('ExerciseLibrary', {
+      routineDayId: 'w-101',
+    });
+  });
+
+  it('skips saving active workout params and hides active pulse dot in edit mode (PF-470)', async () => {
+    const { getByTestId, queryByTestId } = await render(
+      <WorkoutScreen navigation={mockNavigation} route={editRoute} />
+    );
+
+    expect(saveActiveWorkoutParams).not.toHaveBeenCalled();
+    expect(queryByTestId('workout-active-pulse-dot')).toBeNull();
+    expect(getByTestId('edit-mode-badge')).toBeTruthy();
+    expect(getByTestId('add-exercise-fab')).toBeTruthy();
   });
 });

@@ -43,6 +43,30 @@ describe('Workout Sub-components (PF-266)', () => {
             fireEvent.press(backBtn);
             expect(mockBack).toHaveBeenCalled();
         });
+
+        it('hides pulse dot, timer and finish button when isEditingTemplate is true and shows header add button (PF-470)', async () => {
+            const mockAdd = jest.fn();
+            const { getByTestId, queryByTestId, getByText } = await render(
+                <WorkoutHeader
+                    dayName="Día de Tirón"
+                    timer={120}
+                    mode="ACTIVE"
+                    isEditingTemplate={true}
+                    onAddExercise={mockAdd}
+                    onFinish={jest.fn()}
+                    colors={mockColors}
+                    onBack={jest.fn()}
+                />
+            );
+
+            expect(queryByTestId('workout-active-pulse-dot')).toBeNull();
+            expect(queryByTestId('header-finish-button')).toBeNull();
+            expect(getByTestId('edit-mode-badge')).toBeTruthy();
+            expect(getByText('Editando plantilla')).toBeTruthy();
+
+            await fireEvent.press(getByTestId('add-exercise-fab'));
+            expect(mockAdd).toHaveBeenCalledTimes(1);
+        });
     });
 
     describe('WorkoutPlaceholder', () => {
@@ -61,6 +85,22 @@ describe('Workout Sub-components (PF-266)', () => {
             const addBtn = getByTestId('add-exercise-button');
             fireEvent.press(addBtn);
             expect(mockAdd).toHaveBeenCalled();
+        });
+
+        it('renders add exercise CTA when canAddExercise is true during active empty workout (PF-470)', async () => {
+            const mockAdd = jest.fn();
+            const { getByTestId } = await render(
+                <WorkoutPlaceholder
+                    isStructureEditable={false}
+                    canAddExercise={true}
+                    colors={mockColors}
+                    t={(k, d) => d || k}
+                    onAddExercise={mockAdd}
+                />
+            );
+
+            await fireEvent.press(getByTestId('add-exercise-button'));
+            expect(mockAdd).toHaveBeenCalledTimes(1);
         });
     });
 

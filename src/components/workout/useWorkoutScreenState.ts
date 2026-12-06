@@ -11,6 +11,7 @@ import {
 export interface UseWorkoutScreenStateParams {
     controllerLoading: boolean;
     mode: string;
+    isEditingTemplate?: boolean;
     exercises: any[];
     addSets: (exerciseId: string, count: number) => Promise<void>;
     updateSet: (setId: string, field: string, value: any) => Promise<void>;
@@ -21,6 +22,7 @@ export interface UseWorkoutScreenStateParams {
 export const useWorkoutScreenState = ({
     controllerLoading,
     mode,
+    isEditingTemplate = false,
     exercises,
     addSets,
     updateSet,
@@ -59,7 +61,7 @@ export const useWorkoutScreenState = ({
     }, [controllerLoading, exercises.length]);
 
     useEffect(() => {
-        if (!controllerLoading && mode === 'ACTIVE') {
+        if (!controllerLoading && mode === 'ACTIVE' && !isEditingTemplate) {
             (async () => {
                 const { active } = await checkActiveRestTimer();
                 const savedParams = await getActiveWorkoutParams();
@@ -67,7 +69,7 @@ export const useWorkoutScreenState = ({
                 if (active) setRestTimerVisible(true);
             })();
         }
-    }, [controllerLoading, mode]);
+    }, [controllerLoading, mode, isEditingTemplate]);
 
     useEffect(() => {
         return navigation.addListener('focus', async () => {
@@ -75,6 +77,7 @@ export const useWorkoutScreenState = ({
                 needsRefreshRef.current = false;
                 reloadExercises();
             }
+            if (isEditingTemplate) return;
             const { active } = await checkActiveRestTimer();
             const savedParams = await getActiveWorkoutParams();
             if (savedParams?.activeSetId) setLastCompletedSetId(savedParams.activeSetId);
@@ -84,7 +87,7 @@ export const useWorkoutScreenState = ({
                 setRestTimerVisible(false);
             }
         });
-    }, [navigation, reloadExercises]);
+    }, [navigation, reloadExercises, isEditingTemplate]);
 
     const handleConfirmAddSets = useCallback(async () => {
         if (!selectedExerciseId) return;

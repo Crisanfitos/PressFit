@@ -137,7 +137,8 @@
     "activeTimerDiscard": "Stop timer",
     "setActions": "Set actions",
     "swapExercise": "Swap exercise",
-    "exerciseDetail": "View exercise detail"
+    "exerciseDetail": "View exercise detail",
+    "editingTemplateSubtitle": "Editing template"
   },
   "calendar": {
     "today": "Today",

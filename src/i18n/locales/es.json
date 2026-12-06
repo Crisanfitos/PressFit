@@ -137,7 +137,8 @@
     "activeTimerDiscard": "Detener cronómetro",
     "setActions": "Acciones de serie",
     "swapExercise": "Intercambiar ejercicio",
-    "exerciseDetail": "Ver detalle del ejercicio"
+    "exerciseDetail": "Ver detalle del ejercicio",
+    "editingTemplateSubtitle": "Editando plantilla"
   },
   "calendar": {
     "today": "Hoy",

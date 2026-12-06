@@ -2,7 +2,9 @@ import React, { useEffect, useRef } from 'react';
 import { View, Text, TouchableOpacity, StyleSheet, Animated } from 'react-native';
 import Reanimated from 'react-native-reanimated';
 import { MaterialIcons } from '@expo/vector-icons';
+import { useTranslation } from 'react-i18next';
 import { ThemeColors } from '../../types/theme';
+import { getContrastOnPrimary } from '../../theme/colors';
 import { SyncStatusBadge } from '../SyncStatusBadge';
 
 export interface WorkoutHeaderProps {
@@ -17,6 +19,8 @@ export interface WorkoutHeaderProps {
     onFinish?: () => void;
     saving?: boolean;
     mode?: string;
+    isEditingTemplate?: boolean;
+    onAddExercise?: () => void;
 }
 
 const formatTimer = (totalSeconds: number): string => {
@@ -37,10 +41,14 @@ export const WorkoutHeader: React.FC<WorkoutHeaderProps> = ({
     onFinish,
     saving,
     mode,
+    isEditingTemplate = false,
+    onAddExercise,
 }) => {
+    const { t } = useTranslation();
     const pulseAnim = useRef(new Animated.Value(0.4)).current;
 
     useEffect(() => {
+        if (isEditingTemplate) return;
         const pulse = Animated.loop(
             Animated.sequence([
                 Animated.timing(pulseAnim, {
@@ -57,7 +65,7 @@ export const WorkoutHeader: React.FC<WorkoutHeaderProps> = ({
         );
         pulse.start();
         return () => pulse.stop();
-    }, [pulseAnim]);
+    }, [pulseAnim, isEditingTemplate]);
 
     const formattedDate = fechaDia
         ? ` — ${new Date(fechaDia + 'T00:00:00').getDate()}/${(new Date(fechaDia + 'T00:00:00').getMonth() + 1).toString().padStart(2, '0')}`
@@ -84,24 +92,32 @@ export const WorkoutHeader: React.FC<WorkoutHeaderProps> = ({
                     <MaterialIcons name="arrow-back" size={24} color={colors.onSurface || colors.text} />
                 </TouchableOpacity>
 
-                {/* Stitch Pulsing Active Session Indicator Dot */}
-                <Animated.View
-                    testID="workout-active-pulse-dot"
-                    style={[
-                        styles.pulseDot,
-                        {
-                            backgroundColor: colors.primaryContainer || colors.primary,
-                            opacity: pulseAnim,
-                        },
-                    ]}
-                />
+                {!isEditingTemplate && (
+                    <Animated.View
+                        testID="workout-active-pulse-dot"
+                        style={[
+                            styles.pulseDot,
+                            {
+                                backgroundColor: colors.primaryContainer || colors.primary,
+                                opacity: pulseAnim,
+                            },
+                        ]}
+                    />
+                )}
 
                 <View style={styles.titleContainer}>
                     <Text style={[styles.headerText, { color: colors.onSurface || colors.text }]} numberOfLines={1}>
                         {dayName || 'Entrenamiento'}
                         {formattedDate}
                     </Text>
-                    {timer !== undefined && timer !== null ? (
+                    {isEditingTemplate ? (
+                        <View testID="edit-mode-badge" style={styles.timerRow}>
+                            <MaterialIcons name="edit" size={13} color={colors.primary} />
+                            <Text style={[styles.timerText, { color: colors.primary }]}>
+                                {t('workout.editingTemplateSubtitle', 'Editando plantilla')}
+                            </Text>
+                        </View>
+                    ) : timer !== undefined && timer !== null ? (
                         <View style={styles.timerRow}>
                             <MaterialIcons name="timer" size={13} color={colors.onSurfaceVariant || colors.textSecondary} />
                             <Text style={[styles.timerText, { color: colors.onSurfaceVariant || colors.textSecondary }]}>
@@ -117,13 +133,30 @@ export const WorkoutHeader: React.FC<WorkoutHeaderProps> = ({
             </View>
 
             <View style={styles.rightActions}>
-                {mode === 'ACTIVE' && onFinish ? (
+                {isEditingTemplate && onAddExercise ? (
+                    <TouchableOpacity
+                        testID="add-exercise-fab"
+                        accessibilityLabel={t('workout.addExercise', 'Añadir Ejercicio')}
+                        style={[
+                            styles.headerAddBtn,
+                            { backgroundColor: colors.primary },
+                        ]}
+                        onPress={onAddExercise}
+                        hitSlop={{ top: 8, bottom: 8, left: 8, right: 8 }}
+                        activeOpacity={0.8}
+                    >
+                        <MaterialIcons name="add" size={20} color={getContrastOnPrimary(colors)} />
+                    </TouchableOpacity>
+                ) : null}
+                {!isEditingTemplate && mode === 'ACTIVE' && onFinish ? (
                     <TouchableOpacity
                         testID="header-finish-button"
                         style={[
                             styles.finishHeaderBtn,
                             {
-                                backgroundColor: colors.primaryContainer || colors.primary,
+                                backgroundColor: colors.surfaceContainerHigh || colors.surface,
+                                borderColor: colors.primary,
+                                borderWidth: 1,
                             },
                         ]}
                         onPress={onFinish}
@@ -133,7 +166,7 @@ export const WorkoutHeader: React.FC<WorkoutHeaderProps> = ({
                         <Text
                             style={[
                                 styles.finishHeaderBtnText,
-                                { color: colors.onPrimaryContainer || colors.background },
+                                { color: colors.primary },
                             ]}
                         >
                             Terminar
@@ -141,7 +174,7 @@ export const WorkoutHeader: React.FC<WorkoutHeaderProps> = ({
                         <MaterialIcons
                             name="flag"
                             size={16}
-                            color={colors.onPrimaryContainer || colors.background}
+                            color={colors.primary}
                         />
                     </TouchableOpacity>
                 ) : null}
@@ -224,6 +257,13 @@ const styles = StyleSheet.create({
     finishHeaderBtnText: {
         fontSize: 13,
         fontWeight: '700',
+    },
+    headerAddBtn: {
+        width: 34,
+        height: 34,
+        borderRadius: 10,
+        alignItems: 'center',
+        justifyContent: 'center',
     },
 });
 

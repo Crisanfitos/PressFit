@@ -22,6 +22,7 @@ export interface WorkoutModalsProps {
     onClosePlateCalculator?: () => void;
     onApplyPlateCalculatorWeight?: (weight: number) => void;
     userId?: string;
+    isEditingTemplate?: boolean;
 }
 
 export const WorkoutModals: React.FC<WorkoutModalsProps> = ({
@@ -40,6 +41,7 @@ export const WorkoutModals: React.FC<WorkoutModalsProps> = ({
     onClosePlateCalculator,
     onApplyPlateCalculatorWeight,
     userId,
+    isEditingTemplate = false,
 }) => {
     return (
         <>
@@ -88,12 +90,14 @@ export const WorkoutModals: React.FC<WorkoutModalsProps> = ({
             </Modal>
 
             {/* Rest Timer */}
-            <RestTimer
-                visible={restTimerVisible}
-                onDismiss={onRestTimerDismiss}
-                onTimerStop={onRestTimerStop}
-                colors={colors}
-            />
+            {!isEditingTemplate && (
+                <RestTimer
+                    visible={restTimerVisible}
+                    onDismiss={onRestTimerDismiss}
+                    onTimerStop={onRestTimerStop}
+                    colors={colors}
+                />
+            )}
 
             {/* Plate Calculator Modal */}
             {onClosePlateCalculator && (
