@@ -272,4 +272,37 @@ describe('HypertrophyVolumeScreen Component', () => {
             expect.objectContaining({ type: 'success' })
         );
     });
+
+    it('closes floating legend via close button and navigates/jumps from empty state CTAs (PF-474)', async () => {
+        const { HistoryService } = require('../../src/services/HistoryService');
+        const lastDateSpy = jest
+            .spyOn(HistoryService, 'getLastCompletedWorkoutDate')
+            .mockResolvedValue({ data: '2026-11-15', error: null });
+
+        (AnalyticsService.getEffectiveSetsByMuscleGroup as jest.Mock).mockResolvedValue({
+            data: { totalSeriesEfectivas: 0, porGrupoMuscular: {}, distribucion: [] },
+            error: null,
+        });
+
+        const { getByTestId, queryByTestId } = await render(
+            <AuthContext.Provider value={mockAuthContext}>
+                <ThemeProvider>
+                    <HypertrophyVolumeScreen navigation={mockNavigation} />
+                </ThemeProvider>
+            </AuthContext.Provider>
+        );
+
+        await fireEvent.press(getByTestId('hypertrophy-info-button'));
+        expect(getByTestId('hypertrophy-legend-card')).toBeTruthy();
+
+        await fireEvent.press(getByTestId('hypertrophy-legend-close-button'));
+        expect(queryByTestId('hypertrophy-legend-card')).toBeNull();
+
+        await fireEvent.press(getByTestId('hypertrophy-go-to-routine-cta'));
+        expect(mockNavigation.navigate).toHaveBeenCalledWith('Semana');
+
+        await fireEvent.press(getByTestId('hypertrophy-jump-last-week'));
+        expect(AnalyticsService.getEffectiveSetsByMuscleGroup).toHaveBeenCalledTimes(2);
+        lastDateSpy.mockRestore();
+    });
 });

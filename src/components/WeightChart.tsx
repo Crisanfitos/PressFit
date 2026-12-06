@@ -27,6 +27,7 @@ const { width: SCREEN_WIDTH } = Dimensions.get('window');
 const WeightChart: React.FC<WeightChartProps> = React.memo(({ data, colors }) => {
     const { t, i18n } = useTranslation();
     const [selectedPoint, setSelectedPoint] = useState<SelectedPoint | null>(null);
+    const [containerWidth, setContainerWidth] = useState<number>(Math.max(240, SCREEN_WIDTH - 40));
 
     const chartDataResult = useMemo(() => {
         if (data.length === 0) return null;
@@ -100,10 +101,20 @@ const WeightChart: React.FC<WeightChartProps> = React.memo(({ data, colors }) =>
     }
 
     const { chartPoints, calculatedMax, calculatedMin, stepValue, currentWeight, diffFromStart, diffFromLast } = chartDataResult;
-    const chartWidth = SCREEN_WIDTH - 120; // Accounting for paddings and y-axis
+    const yAxisLabelWidth = 44;
+    const chartWidth = Math.max(180, containerWidth - 32 - yAxisLabelWidth - 16);
 
     return (
-        <View style={[styles.container, { backgroundColor: colors.surface, borderColor: colors.border }]} testID="weight-chart-container">
+        <View
+            style={[styles.container, { backgroundColor: colors.surface, borderColor: colors.border }]}
+            testID="weight-chart-container"
+            onLayout={(e) => {
+                const measured = Math.round(e.nativeEvent.layout.width);
+                if (measured > 0 && measured !== containerWidth) {
+                    setContainerWidth(measured);
+                }
+            }}
+        >
             <View style={styles.headerRow}>
                 <Text style={[styles.title, { color: colors.text }]}>{t('physicalProgress.weightEvolution', 'Evolución de Peso')}</Text>
                 <Text style={[styles.currentWeight, { color: colors.primary }]}>
@@ -153,15 +164,16 @@ const WeightChart: React.FC<WeightChartProps> = React.memo(({ data, colors }) =>
                     thickness={3}
                     dataPointsColor={colors.primary}
                     textShiftY={-8}
-                    textShiftX={-8}
+                    textShiftX={-14}
                     textColor={colors.text}
                     yAxisLabelSuffix=" kg"
                     yAxisTextStyle={{ color: colors.textSecondary, fontSize: 10 }}
-                    xAxisLabelTextStyle={{ color: colors.textSecondary, fontSize: 10, width: 40, textAlign: 'center' }}
+                    xAxisLabelTextStyle={{ color: colors.textSecondary, fontSize: 10, width: 44, textAlign: 'center' }}
                     yAxisTextNumberOfLines={1}
-                    yAxisLabelWidth={35}
-                    initialSpacing={40}
-                    endSpacing={40}
+                    yAxisLabelWidth={yAxisLabelWidth}
+                    initialSpacing={24}
+                    endSpacing={36}
+                    adjustToWidth={chartPoints.length > 1 && chartPoints.length <= 6}
                     verticalLinesColor={`${colors.textSecondary}30`}
                     rulesColor={`${colors.textSecondary}30`}
                     pointerConfig={{
@@ -264,7 +276,7 @@ const styles = StyleSheet.create({
     chartWrapper: {
         alignItems: 'center',
         width: '100%',
-        marginLeft: -10, // Adjusting for y-axis offset
+        overflow: 'visible',
         marginBottom: 20,
     },
     pointerLabel: {

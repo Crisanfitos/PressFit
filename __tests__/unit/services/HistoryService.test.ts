@@ -193,4 +193,52 @@ describe('HistoryService', () => {
             expect(result.error).toEqual(mockError);
         });
     });
+
+    describe('getWeeklyProgress with referenceDate & getCompletedWorkoutsHistory & getLastCompletedWorkoutDate (PF-473/PF-474)', () => {
+        it('bounds weekly query between start and end of week when referenceDate is provided', async () => {
+            const mockData = [{ id: 'w-past', fecha_dia: '2026-11-11' }];
+            const mockQuery = {
+                select: jest.fn().mockReturnThis(),
+                eq: jest.fn().mockReturnThis(),
+                gte: jest.fn().mockReturnThis(),
+                lte: jest.fn().mockReturnThis(),
+                not: jest.fn().mockResolvedValue({ data: mockData, error: null }),
+            };
+            (supabase.from as jest.Mock).mockReturnValue(mockQuery);
+
+            const result = await HistoryService.getWeeklyProgress('user-1', new Date(2026, 10, 12));
+            expect(mockQuery.lte).toHaveBeenCalledWith('fecha_dia', '2026-11-15');
+            expect(result.data).toEqual(mockData);
+        });
+
+        it('returns multi-month completed workouts history ordered by fecha_dia desc', async () => {
+            const mockData = [{ id: 'w-1', fecha_dia: '2026-10-01' }];
+            const mockQuery = {
+                select: jest.fn().mockReturnThis(),
+                eq: jest.fn().mockReturnThis(),
+                not: jest.fn().mockReturnThis(),
+                order: jest.fn().mockReturnThis(),
+                limit: jest.fn().mockResolvedValue({ data: mockData, error: null }),
+            };
+            (supabase.from as jest.Mock).mockReturnValue(mockQuery);
+
+            const result = await HistoryService.getCompletedWorkoutsHistory('user-1');
+            expect(result.data).toEqual(mockData);
+        });
+
+        it('returns most recent completed workout fecha_dia via getLastCompletedWorkoutDate', async () => {
+            const mockQuery = {
+                select: jest.fn().mockReturnThis(),
+                eq: jest.fn().mockReturnThis(),
+                not: jest.fn().mockReturnThis(),
+                order: jest.fn().mockReturnThis(),
+                limit: jest.fn().mockReturnThis(),
+                maybeSingle: jest.fn().mockResolvedValue({ data: { fecha_dia: '2026-11-28' }, error: null }),
+            };
+            (supabase.from as jest.Mock).mockReturnValue(mockQuery);
+
+            const result = await HistoryService.getLastCompletedWorkoutDate('user-1');
+            expect(result.data).toBe('2026-11-28');
+        });
+    });
 });

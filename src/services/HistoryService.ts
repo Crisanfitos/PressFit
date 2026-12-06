@@ -1,5 +1,5 @@
 import { supabase } from '../lib/supabase';
-import { formatLocalDateKey, getStartOfWeek } from '../utils/dateUtils';
+import { formatLocalDateKey, getStartOfWeek, getEndOfWeek } from '../utils/dateUtils';
 import { ServiceResponse, ScheduledExercise } from '../types/models';
 import { LogService } from './LogService';
 
@@ -44,12 +44,9 @@ export const HistoryService = {
         }
     },
 
-    async getWeeklyProgress(userId: string): Promise<ServiceResponse<WorkoutSession[]>> {
+    async getWeeklyProgress(userId: string, referenceDate?: Date): Promise<ServiceResponse<WorkoutSession[]>> {
         try {
-            const startOfWeek = getStartOfWeek(new Date());
-            const startOfWeekStr = formatLocalDateKey(startOfWeek);
-
-            const { data, error } = await supabase
+            const baseQuery = supabase
                 .from('rutinas_diarias')
                 .select(`
           id,
@@ -64,7 +61,23 @@ export const HistoryService = {
             series (*)
           )
         `)
-                .eq('rutina_semanal.usuario_id', userId)
+                .eq('rutina_semanal.usuario_id', userId);
+
+            if (referenceDate) {
+                const startOfWeekStr = formatLocalDateKey(getStartOfWeek(referenceDate));
+                const endOfWeekStr = formatLocalDateKey(getEndOfWeek(referenceDate));
+                const { data, error } = await baseQuery
+                    .gte('fecha_dia', startOfWeekStr)
+                    .lte('fecha_dia', endOfWeekStr)
+                    .not('hora_fin', 'is', null);
+                if (error) throw error;
+                return { data, error: null };
+            }
+
+            const startOfWeek = getStartOfWeek(new Date());
+            const startOfWeekStr = formatLocalDateKey(startOfWeek);
+
+            const { data, error } = await baseQuery
                 .gte('fecha_dia', startOfWeekStr)
                 .not('hora_fin', 'is', null);
 
@@ -170,6 +183,29 @@ export const HistoryService = {
             return { data, error: null };
         } catch (error) {
             LogService.error('Error fetching completed workouts history:', error);
+            return { data: null, error };
+        }
+    },
+
+    async getLastCompletedWorkoutDate(userId: string): Promise<ServiceResponse<string | null>> {
+        try {
+            const { data, error } = await supabase
+                .from('rutinas_diarias')
+                .select(`
+          fecha_dia,
+          rutina_semanal:rutinas_semanales!inner(usuario_id)
+        `)
+                .eq('rutina_semanal.usuario_id', userId)
+                .not('fecha_dia', 'is', null)
+                .not('hora_fin', 'is', null)
+                .order('fecha_dia', { ascending: false })
+                .limit(1)
+                .maybeSingle();
+
+            if (error) throw error;
+            return { data: (data as { fecha_dia?: string | null } | null)?.fecha_dia || null, error: null };
+        } catch (error) {
+            LogService.error('Error fetching last completed workout date:', error);
             return { data: null, error };
         }
     },
