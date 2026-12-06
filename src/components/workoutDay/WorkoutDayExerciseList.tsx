@@ -4,6 +4,7 @@ import { MaterialIcons } from '@expo/vector-icons';
 import { useTranslation } from 'react-i18next';
 import { useTheme } from '../../context/ThemeContext';
 import { WorkoutDayExercise, WorkoutStats } from './types';
+import { resolvePrimaryMuscle } from '../../utils/exerciseMuscleUtils';
 
 interface WorkoutDayExerciseListProps {
     exercises: WorkoutDayExercise[];
@@ -174,7 +175,7 @@ export const WorkoutDayExerciseList: React.FC<WorkoutDayExerciseListProps> = ({
                                         {exercise.ejercicio?.titulo || t('workout.exercise', 'Ejercicio')}
                                     </Text>
                                     <Text style={styles.exerciseMuscle}>
-                                        {exercise.ejercicio?.grupo_muscular || t('workout.noMuscleGroup', 'Sin grupo')}
+                                        {resolvePrimaryMuscle(exercise.ejercicio) || t('workout.noMuscleGroup', 'Sin grupo')}
                                     </Text>
                                 </View>
                             </View>
@@ -232,7 +233,7 @@ export const WorkoutDayExerciseList: React.FC<WorkoutDayExerciseListProps> = ({
                                 {exercise.ejercicio?.titulo || t('workout.exercise', 'Ejercicio')}
                             </Text>
                             <Text style={styles.exerciseMuscle}>
-                                {exercise.ejercicio?.grupo_muscular || t('workout.noMuscleGroup', 'Sin grupo')}
+                                {resolvePrimaryMuscle(exercise.ejercicio) || t('workout.noMuscleGroup', 'Sin grupo')}
                             </Text>
                         </View>
                         <View style={styles.exerciseSets}>

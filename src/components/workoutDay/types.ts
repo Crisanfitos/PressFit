@@ -4,6 +4,8 @@ export interface WorkoutDayExercise {
     ejercicio: {
         titulo: string;
         grupo_muscular?: string;
+        grupo_muscular_principal?: string;
+        musculos_primarios?: string | string[];
         imagen_url?: string;
     };
     series?: any[];

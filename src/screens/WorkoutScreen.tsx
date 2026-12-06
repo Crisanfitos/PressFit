@@ -10,6 +10,7 @@ import { AuthContext } from '../context/AuthContext';
 import { AlertContext } from '../context/AlertContext';
 import { useWorkoutController } from '../controllers/useWorkoutController';
 import { saveActiveWorkoutParams } from '../services/TimerNotificationService';
+import { resolvePrimaryMuscle } from '../utils/exerciseMuscleUtils';
 import { ShareModal, SocialCardData } from '../components/social';
 import PRCelebrationModal from '../components/workout/PRCelebrationModal';
 import {
@@ -93,7 +94,10 @@ const WorkoutScreen: React.FC<WorkoutScreenProps> = ({ navigation, route }) => {
         navigation.navigate('SwapExercise', {
             workoutId: workout?.id || initialWorkoutId,
             routineDayId: routineDayId || workout?.rutina_diaria_id,
-            oldExercise: exercise,
+            oldExercise: {
+                ...exercise,
+                grupo_muscular: resolvePrimaryMuscle(exercise) || exercise?.grupo_muscular,
+            },
         });
     }, [navigation, workout?.id, initialWorkoutId, routineDayId, workout?.rutina_diaria_id, state.needsRefreshRef]);
 

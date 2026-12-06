@@ -4,6 +4,7 @@ import { useTranslation } from 'react-i18next';
 import { useExerciseController, Exercise } from './useExerciseController';
 import { WorkoutService } from '../services/WorkoutService';
 import { LogService } from '../services/LogService';
+import { resolvePrimaryMuscle, hasMatchingMuscle } from '../utils/exerciseMuscleUtils';
 
 export interface OldExerciseData {
     id: string;
@@ -13,6 +14,8 @@ export interface OldExerciseData {
     sets?: any[];
     series?: any[];
     grupo_muscular?: string;
+    grupo_muscular_principal?: string;
+    musculos_primarios?: string | string[];
     tipo_peso?: any;
     imagen_url?: string;
 }
@@ -54,6 +57,26 @@ export const useSwapExerciseController = ({
         clearFilter,
         filterOptions,
     } = useExerciseController(undefined, undefined);
+
+    const oldPrimaryMuscle = useMemo(() => resolvePrimaryMuscle(oldExercise), [oldExercise]);
+
+    const sortedExercises = useMemo(() => {
+        if (!oldPrimaryMuscle || exercises.length <= 1) {
+            return exercises;
+        }
+        const matching: Exercise[] = [];
+        const others: Exercise[] = [];
+        for (const candidate of exercises) {
+            const candidateMuscle =
+                resolvePrimaryMuscle(candidate as any) || candidate.musculos_primarios;
+            if (hasMatchingMuscle(oldPrimaryMuscle, candidateMuscle)) {
+                matching.push(candidate);
+            } else {
+                others.push(candidate);
+            }
+        }
+        return [...matching, ...others];
+    }, [exercises, oldPrimaryMuscle]);
 
     const handleSelectExercise = useCallback((exercise: Exercise) => {
         setSelectedCandidate((prev) => (prev?.id === exercise.id ? null : exercise));
@@ -128,7 +151,7 @@ export const useSwapExerciseController = ({
         setsCount,
         initialSetsCount,
         isSubmitting,
-        exercises,
+        exercises: sortedExercises,
         loading,
         searchQuery,
         setSearchQuery,

@@ -128,6 +128,30 @@ describe('WorkoutDay Subcomponents', () => {
             expect(getByText('RPE 8')).toBeTruthy();
             expect(getByText('90s')).toBeTruthy();
         });
+
+        it('hydrates real primary muscle from musculos_primarios when grupo_muscular is omitted (PF-468)', async () => {
+            const exercises = [
+                {
+                    id: 'ex-2',
+                    ejercicio_id: 'e-2',
+                    ejercicio: {
+                        titulo: 'Press Militar',
+                        musculos_primarios: ['Hombros'],
+                    },
+                    series: [],
+                },
+            ];
+
+            const { getByText, queryByText } = await render(
+                <ThemeProvider>
+                    <WorkoutDayExerciseList exercises={exercises} workoutStats={null} />
+                </ThemeProvider>
+            );
+
+            expect(getByText('Press Militar')).toBeTruthy();
+            expect(getByText('Hombros')).toBeTruthy();
+            expect(queryByText('Sin grupo')).toBeNull();
+        });
     });
 
     describe('WorkoutDayActionButton', () => {

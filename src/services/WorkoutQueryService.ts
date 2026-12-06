@@ -4,6 +4,7 @@ import { OfflineStorageService } from './OfflineStorageService';
 import { WorkoutOfflineService } from './WorkoutOfflineService';
 import { LogService } from './LogService';
 import { formatLocalDateKey, parseDateKeyAsLocalDate } from '../utils/dateUtils';
+import { hydrateScheduledExerciseMuscle } from '../utils/exerciseMuscleUtils';
 import { RoutineDay, ScheduledExercise, Serie, ServiceResponse, ExerciseHistoryRow } from '../types/models';
 import { SetType, TipoPeso } from '../types/setTypes';
 
@@ -56,6 +57,9 @@ export const WorkoutQueryService = {
 
                 // Cache workout locally
                 if (data) {
+                    if (Array.isArray(data.ejercicios_programados)) {
+                        data.ejercicios_programados.forEach(hydrateScheduledExerciseMuscle);
+                    }
                     await WorkoutOfflineService.saveWorkoutToCache(data);
                 }
 
@@ -128,6 +132,10 @@ export const WorkoutQueryService = {
                 .maybeSingle();
 
             if (error) throw error;
+
+            if (data && Array.isArray(data.ejercicios_programados)) {
+                data.ejercicios_programados.forEach(hydrateScheduledExerciseMuscle);
+            }
 
             if (data && data.fecha_dia) {
                 const todayStr = formatLocalDateKey(new Date());
