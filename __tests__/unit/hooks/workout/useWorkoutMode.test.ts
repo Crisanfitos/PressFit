@@ -174,4 +174,92 @@ describe('useWorkoutMode', () => {
         expect(clearActiveWorkoutParams).toHaveBeenCalled();
         getDaySpy.mockRestore();
     });
+
+    it('enters ACTIVE mode without >3h auto-completion when allowRetroactive is true on a past day (PF-471)', async () => {
+        const getDaySpy = jest.spyOn(Date.prototype, 'getDay').mockReturnValue(4); // Thursday
+        const oldStartIso = new Date(Date.now() - 5 * 3600 * 1000).toISOString();
+        (WorkoutService.getWorkoutDetails as jest.Mock).mockResolvedValue({
+            data: { id: 'w-past', hora_inicio: oldStartIso, completada: false },
+        });
+        (WorkoutService.getLastCompletedWorkoutForDay as jest.Mock).mockResolvedValue({ data: null });
+
+        const hook = await renderHook(() =>
+            useWorkoutMode({
+                initialWorkoutId: 'w-past',
+                routineDayId: 'rd-mon',
+                userId: 'u-1',
+                dayOfWeek: 1, // Monday
+                isEditingTemplate: false,
+                allowRetroactive: true,
+                loadExercises: mockLoadExercises,
+                timer: 0,
+                setTimer: mockSetTimer,
+                setIsTimerRunning: mockSetIsTimerRunning,
+                stopTimer: mockStopTimer,
+            })
+        );
+        await waitFor(() => expect(hook.result.current).not.toBeNull());
+
+        await act(async () => {
+            await hook.result.current.initWorkout();
+        });
+
+        expect(hook.result.current.mode).toBe('ACTIVE');
+        expect(WorkoutService.completeWorkout).not.toHaveBeenCalled();
+        expect(mockSetIsTimerRunning).toHaveBeenCalledWith(true);
+        getDaySpy.mockRestore();
+    });
+
+    it('falls back to VIEW when allowRetroactive workout is already completed, and keeps future days in PENDING (PF-471)', async () => {
+        const getDaySpy = jest.spyOn(Date.prototype, 'getDay').mockReturnValue(3); // Wednesday
+        (WorkoutService.getWorkoutDetails as jest.Mock).mockResolvedValue({
+            data: { id: 'w-past-done', hora_inicio: '2026-12-01T10:00:00Z', completada: true },
+        });
+        (WorkoutService.getLastCompletedWorkoutForDay as jest.Mock).mockResolvedValue({ data: null });
+
+        const pastHook = await renderHook(() =>
+            useWorkoutMode({
+                initialWorkoutId: 'w-past-done',
+                routineDayId: 'rd-mon',
+                userId: 'u-1',
+                dayOfWeek: 1,
+                isEditingTemplate: false,
+                allowRetroactive: true,
+                loadExercises: mockLoadExercises,
+                timer: 0,
+                setTimer: mockSetTimer,
+                setIsTimerRunning: mockSetIsTimerRunning,
+                stopTimer: mockStopTimer,
+            })
+        );
+        await waitFor(() => expect(pastHook.result.current).not.toBeNull());
+
+        await act(async () => {
+            await pastHook.result.current.initWorkout();
+        });
+        expect(pastHook.result.current.mode).toBe('VIEW');
+
+        const futureHook = await renderHook(() =>
+            useWorkoutMode({
+                initialWorkoutId: null,
+                routineDayId: 'rd-fri',
+                userId: 'u-1',
+                dayOfWeek: 5, // Friday
+                isEditingTemplate: false,
+                allowRetroactive: false,
+                loadExercises: mockLoadExercises,
+                timer: 0,
+                setTimer: mockSetTimer,
+                setIsTimerRunning: mockSetIsTimerRunning,
+                stopTimer: mockStopTimer,
+            })
+        );
+        await waitFor(() => expect(futureHook.result.current).not.toBeNull());
+
+        await act(async () => {
+            await futureHook.result.current.initWorkout();
+        });
+        expect(futureHook.result.current.mode).toBe('PENDING');
+        getDaySpy.mockRestore();
+    });
 });

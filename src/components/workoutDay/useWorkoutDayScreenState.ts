@@ -24,11 +24,24 @@ export const useWorkoutDayScreenState = (navigation: any, route: any) => {
     const [activeWorkout, setActiveWorkout] = useState<any>(null);
     const [showManualFinishModal, setShowManualFinishModal] = useState<boolean>(false);
 
+    const selectedDateStr = formatLocalDateKey(selectedDate);
+    const todayStr = formatLocalDateKey(new Date());
+
     const isPendingPreviousWorkout = Boolean(
         !isToday &&
         dayData?.hora_inicio &&
         !dayData?.completada &&
         !dayData?.hora_fin
+    );
+
+    const isPastUnloggedDay = Boolean(
+        !isToday &&
+        date &&
+        selectedDateStr < todayStr &&
+        !workoutStats?.isCompleted &&
+        !isPendingPreviousWorkout &&
+        !dayData?.es_descanso &&
+        (exercises.length > 0 || Boolean(dayData))
     );
 
     const formatDate = (d: Date) => {
@@ -145,9 +158,10 @@ export const useWorkoutDayScreenState = (navigation: any, route: any) => {
         setLoading(true);
         try {
             const now = new Date();
+            const targetDateKey = isPastUnloggedDay ? selectedDateStr : formatLocalDateKey(now);
             const { data: newWorkout, error } = await RoutineService.startDailyWorkout(
                 dayData.id,
-                formatLocalDateKey(now),
+                targetDateKey,
                 now.toISOString()
             );
 
@@ -162,6 +176,7 @@ export const useWorkoutDayScreenState = (navigation: any, route: any) => {
                     dayName: dayData.nombre_dia,
                     routineDayId: dayData.id,
                     dayOfWeek: selectedDate.getDay(),
+                    ...(isPastUnloggedDay ? { allowRetroactive: true } : {}),
                 });
             } else {
                 Alert.alert('Error', 'No se recibió datos del entrenamiento creado');
@@ -180,6 +195,7 @@ export const useWorkoutDayScreenState = (navigation: any, route: any) => {
             dayName: dayData.nombre_dia,
             routineDayId: dayData.id,
             dayOfWeek: selectedDate.getDay(),
+            ...(isPastUnloggedDay ? { allowRetroactive: true } : {}),
         });
     };
 
@@ -259,6 +275,7 @@ export const useWorkoutDayScreenState = (navigation: any, route: any) => {
         selectedDate,
         isToday,
         isPendingPreviousWorkout,
+        isPastUnloggedDay,
         showManualFinishModal,
         setShowManualFinishModal,
         loading,

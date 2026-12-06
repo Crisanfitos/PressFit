@@ -215,5 +215,28 @@ describe('WorkoutDay Subcomponents', () => {
             fireEvent.press(btn);
             expect(onPressMock).toHaveBeenCalled();
         });
+
+        it('renders past session registration CTA when isPastUnloggedDay is true even if isToday is false (PF-471)', async () => {
+            const onPressMock = jest.fn();
+            const { getByTestId, getByText } = await render(
+                <ThemeProvider>
+                    <WorkoutDayActionButton
+                        isToday={false}
+                        hasContent={true}
+                        workoutStats={null}
+                        activeWorkout={null}
+                        isPendingPreviousWorkout={false}
+                        isPastUnloggedDay={true}
+                        onPress={onPressMock}
+                    />
+                </ThemeProvider>
+            );
+
+            const btn = getByTestId('start-workout-button');
+            expect(btn).toBeTruthy();
+            expect(getByText(/Registrar entrenamiento pasado/i)).toBeTruthy();
+            await fireEvent.press(btn);
+            expect(onPressMock).toHaveBeenCalledTimes(1);
+        });
     });
 });

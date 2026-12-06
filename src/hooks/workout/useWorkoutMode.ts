@@ -14,6 +14,7 @@ export interface UseWorkoutModeOptions {
     userId: string;
     dayOfWeek: number;
     isEditingTemplate: boolean;
+    allowRetroactive?: boolean;
     loadExercises: (rDayId: string, wId: string | null, prevWorkout?: RoutineDay | null) => Promise<void>;
     timer: number;
     setTimer: React.Dispatch<React.SetStateAction<number>>;
@@ -39,6 +40,7 @@ export const useWorkoutMode = ({
     userId,
     dayOfWeek,
     isEditingTemplate,
+    allowRetroactive = false,
     loadExercises,
     timer,
     setTimer,
@@ -76,7 +78,9 @@ export const useWorkoutMode = ({
 
             let calculatedMode: WorkoutMode = 'ACTIVE';
 
-            if (targetDayAdjusted < currentDayAdjusted) {
+            if (allowRetroactive && initialWorkoutId) {
+                calculatedMode = 'ACTIVE';
+            } else if (targetDayAdjusted < currentDayAdjusted) {
                 if (initialWorkoutId) {
                     calculatedMode = 'VIEW';
                 } else {
@@ -140,7 +144,7 @@ export const useWorkoutMode = ({
                     const now = new Date();
                     const diffSeconds = Math.floor((now.getTime() - start.getTime()) / 1000);
 
-                    if (diffSeconds > 10800) {
+                    if (diffSeconds > 10800 && !allowRetroactive) {
                         await WorkoutService.completeWorkout(currentWorkoutId, Math.floor(diffSeconds / 60));
                         await clearActiveWorkoutParams();
                         setWorkout({ ...workoutData, completada: true, hora_fin: new Date().toISOString() });
@@ -174,7 +178,7 @@ export const useWorkoutMode = ({
         } finally {
             setLoading(false);
         }
-    }, [initialWorkoutId, routineDayId, userId, dayOfWeek, isEditingTemplate, loadExercises, setTimer, setIsTimerRunning]);
+    }, [initialWorkoutId, routineDayId, userId, dayOfWeek, isEditingTemplate, allowRetroactive, loadExercises, setTimer, setIsTimerRunning]);
 
     const startWorkout = useCallback(async () => {
         setLoading(true);

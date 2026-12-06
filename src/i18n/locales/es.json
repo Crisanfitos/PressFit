@@ -138,7 +138,8 @@
     "setActions": "Acciones de serie",
     "swapExercise": "Intercambiar ejercicio",
     "exerciseDetail": "Ver detalle del ejercicio",
-    "editingTemplateSubtitle": "Editando plantilla"
+    "editingTemplateSubtitle": "Editando plantilla",
+    "logPastWorkout": "Registrar entrenamiento pasado"
   },
   "calendar": {
     "today": "Hoy",

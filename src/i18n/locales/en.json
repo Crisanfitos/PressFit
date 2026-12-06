@@ -138,7 +138,8 @@
     "setActions": "Set actions",
     "swapExercise": "Swap exercise",
     "exerciseDetail": "View exercise detail",
-    "editingTemplateSubtitle": "Editing template"
+    "editingTemplateSubtitle": "Editing template",
+    "logPastWorkout": "Log past workout"
   },
   "calendar": {
     "today": "Today",
