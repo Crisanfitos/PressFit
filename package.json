@@ -137,6 +137,8 @@
     "test:e2e:PF-462": "npm run test:e2e:us079",
     "test:e2e:us080": "node e2e/run-maestro.js e2e/maestro/us_080_catalog_collapsible_filters.yaml",
     "test:e2e:PF-467": "npm run test:e2e:us080",
+    "test:e2e:us081": "node e2e/run-maestro.js e2e/maestro/us_081_active_workout_add_exercise_and_set_menu.yaml",
+    "test:e2e:PF-472": "npm run test:e2e:us081",
     "test:e2e:PF-420": "npm run test:e2e:us017",
     "test:e2e:PF-421": "npm run test:e2e:us001",
     "test:e2e:PF-422": "npm run test:e2e:us024",
