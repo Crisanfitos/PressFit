@@ -400,15 +400,22 @@ export const ExerciseService = {
     /**
      * Get exercises that the user has performed (has series data)
      */
-    async getUserExercisesWithProgress(userId: string): Promise<ServiceResponse<Exercise[]>> {
+    async getUserExercisesWithProgress(
+        userId: string
+    ): Promise<ServiceResponse<(Exercise & { sessionCount?: number; lastWeight?: number | null; lastSessionDate?: string | null })[]>> {
         try {
             // Get all distinct exercises from user's routines that have series data
             const { data: seriesData, error: seriesError } = await supabase
                 .from('series')
                 .select(`
+                    peso_utilizado,
                     ejercicio_programado:ejercicios_programados!inner(
                         ejercicio_id,
                         rutina_diaria:rutinas_diarias!inner(
+                            id,
+                            fecha_dia,
+                            hora_fin,
+                            completada,
                             rutina_semanal:rutinas_semanales!inner(
                                 usuario_id
                             )
@@ -419,9 +426,12 @@ export const ExerciseService = {
 
             if (seriesError) throw seriesError;
 
-            // Extract unique exercise IDs from user's completed series
             const exerciseIds = new Set<string>();
-            seriesData?.forEach((serie) => {
+            const sessionsByExercise = new Map<string, Set<string>>();
+            const lastEntryByExercise = new Map<string, { date: string; weight: number | null }>();
+            let hasSessionMetadata = false;
+
+            seriesData?.forEach((serie: any) => {
                 const ep = Array.isArray(serie.ejercicio_programado)
                     ? serie.ejercicio_programado[0]
                     : serie.ejercicio_programado;
@@ -433,7 +443,31 @@ export const ExerciseService = {
                     : rd?.rutina_semanal;
                 const userId_from_data = rs?.usuario_id;
                 if (userId_from_data === userId && ep?.ejercicio_id) {
-                    exerciseIds.add(ep.ejercicio_id);
+                    const exId = ep.ejercicio_id as string;
+                    exerciseIds.add(exId);
+
+                    if (rd && ('id' in rd || 'fecha_dia' in rd)) {
+                        hasSessionMetadata = true;
+                        const fechaDia = typeof rd.fecha_dia === 'string' && rd.fecha_dia.trim() ? rd.fecha_dia : null;
+                        if (fechaDia) {
+                            let set = sessionsByExercise.get(exId);
+                            if (!set) {
+                                set = new Set<string>();
+                                sessionsByExercise.set(exId, set);
+                            }
+                            set.add(rd.id || fechaDia);
+
+                            const weightVal = typeof serie.peso_utilizado === 'number'
+                                ? serie.peso_utilizado
+                                : serie.peso_utilizado != null && !Number.isNaN(Number(serie.peso_utilizado))
+                                ? Number(serie.peso_utilizado)
+                                : null;
+                            const prev = lastEntryByExercise.get(exId);
+                            if (!prev || fechaDia > prev.date || (fechaDia === prev.date && (weightVal ?? 0) > (prev.weight ?? 0))) {
+                                lastEntryByExercise.set(exId, { date: fechaDia, weight: weightVal });
+                            }
+                        }
+                    }
                 }
             });
 
@@ -449,7 +483,32 @@ export const ExerciseService = {
                 .order('titulo');
 
             if (exercisesError) throw exercisesError;
-            return { data: exercises, error: null };
+            if (!hasSessionMetadata || !exercises) {
+                return { data: exercises, error: null };
+            }
+
+            const enriched = exercises.map((ex) => {
+                const sessionCount = sessionsByExercise.get(ex.id)?.size ?? 0;
+                const lastEntry = lastEntryByExercise.get(ex.id);
+                return {
+                    ...ex,
+                    sessionCount,
+                    lastWeight: lastEntry?.weight ?? null,
+                    lastSessionDate: lastEntry?.date ?? null,
+                };
+            });
+
+            enriched.sort((a, b) => {
+                const aHas = a.sessionCount > 0 ? 1 : 0;
+                const bHas = b.sessionCount > 0 ? 1 : 0;
+                if (aHas !== bHas) return bHas - aHas;
+                if (a.lastSessionDate && b.lastSessionDate && a.lastSessionDate !== b.lastSessionDate) {
+                    return b.lastSessionDate.localeCompare(a.lastSessionDate);
+                }
+                return (a.titulo || '').localeCompare(b.titulo || '');
+            });
+
+            return { data: enriched, error: null };
         } catch (error) {
             LogService.error('Error fetching user exercises with progress:', error);
             return { data: null, error };
