@@ -1215,6 +1215,34 @@ describe('WorkoutSetRow Component (RNTL)', () => {
             );
         });
     });
+
+    it('opens SetActionModal with a single tap on set-actions-button while preserving longPress (PF-469)', async () => {
+        const { getByTestId, queryByTestId, findByTestId } = await render(
+            <WorkoutSetRow
+                set={defaultSet}
+                setIndex={0}
+                exerciseId="ex-1"
+                tipoPeso="total"
+                isInputEditable={true}
+                isStructureEditable={true}
+                colors={mockColors}
+                onSetChange={mockOnSetChange}
+                onDeleteSet={mockOnDeleteSet}
+            />
+        );
+
+        expect(queryByTestId('delete-set-button-0')).toBeNull();
+        const actionsBtn = getByTestId('set-actions-button-0');
+        expect(actionsBtn.props.accessibilityLabel).toBe('Acciones de serie');
+
+        await fireEvent.press(actionsBtn);
+
+        const deleteBtn = await findByTestId('delete-set-button-0');
+        expect(deleteBtn).toBeTruthy();
+        await fireEvent.press(deleteBtn);
+
+        expect(mockOnDeleteSet).toHaveBeenCalledWith('set-1', 'ex-1');
+    });
 });
 
 
