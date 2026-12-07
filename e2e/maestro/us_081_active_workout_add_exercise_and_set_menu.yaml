@@ -168,11 +168,21 @@ appId: com.crisanfitos.PressFit_Expo
     id: "set-action-modal-cancel-button"
 
 # 4. Agregar ejercicio directamente desde sesión activa (PF-470)
-- scrollUntilVisible:
-    element:
+- repeat:
+    while:
+      notVisible:
+        id: "add-exercise-bottom-button"
+    times: 6
+    commands:
+      - swipe:
+          start: 50%, 85%
+          end: 50%, 20%
+          duration: 350
+
+- extendedWaitUntil:
+    visible:
       id: "add-exercise-bottom-button"
-    direction: DOWN
-    timeout: 10000
+    timeout: 5000
 
 - tapOn:
     id: "add-exercise-bottom-button"
@@ -212,11 +222,21 @@ appId: com.crisanfitos.PressFit_Expo
     timeout: 10000
 
 # 5. Abrir SwapExercise y comprobar músculo hidratado y candidatos (PF-468)
-- scrollUntilVisible:
-    element:
+- repeat:
+    while:
+      notVisible:
+        id: "swap-exercise-button-0"
+    times: 6
+    commands:
+      - swipe:
+          start: 50%, 25%
+          end: 50%, 85%
+          duration: 350
+
+- extendedWaitUntil:
+    visible:
       id: "swap-exercise-button-0"
-    direction: UP
-    timeout: 10000
+    timeout: 5000
 
 - tapOn:
     id: "swap-exercise-button-0"

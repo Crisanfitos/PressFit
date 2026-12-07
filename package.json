@@ -141,6 +141,8 @@
     "test:e2e:PF-472": "npm run test:e2e:us081",
     "test:e2e:us082": "node e2e/run-maestro.js e2e/maestro/us_082_progress_physical_and_empty_states.yaml",
     "test:e2e:PF-475": "npm run test:e2e:us082",
+    "test:e2e:us083": "node e2e/run-maestro.js e2e/maestro/us_083_profile_avatar_modal_and_settings_ux.yaml",
+    "test:e2e:PF-478": "npm run test:e2e:us083",
     "test:e2e:PF-420": "npm run test:e2e:us017",
     "test:e2e:PF-421": "npm run test:e2e:us001",
     "test:e2e:PF-422": "npm run test:e2e:us024",
