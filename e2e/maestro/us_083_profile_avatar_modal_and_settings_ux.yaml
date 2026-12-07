@@ -1,0 +1,208 @@
+appId: com.crisanfitos.PressFit_Expo
+---
+# us_083_profile_avatar_modal_and_settings_ux.yaml — PF-478: Gate E2E Perfil, Modal de Avatar, Unidades KG/LB y Logout
+
+- launchApp:
+    clearState: true
+
+# Manejar Expo Dev Launcher / Developer Menu si aparece
+- extendedWaitUntil:
+    visible: ".*8081.*"
+    timeout: 25000
+    optional: true
+
+- tapOn:
+    text: ".*8081.*"
+    optional: true
+
+- extendedWaitUntil:
+    visible: "(Continue|Performance monitor|welcome-screen)"
+    timeout: 25000
+    optional: true
+
+- runFlow:
+    when:
+      visible: "Continue"
+    commands:
+      - tapOn:
+          text: "Continue"
+
+- runFlow:
+    when:
+      visible: "(.*developer menu.*|Performance monitor)"
+    commands:
+      - back
+
+# 1. Login E2E
+- extendedWaitUntil:
+    visible:
+      id: "welcome-screen"
+    timeout: 30000
+
+- tapOn:
+    id: "login-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "email-input"
+    timeout: 10000
+
+- tapOn:
+    id: "email-input"
+- inputText: ${E2E_TEST_EMAIL}
+
+- tapOn:
+    id: "password-input"
+- inputText: ${E2E_TEST_PASSWORD}
+
+- hideKeyboard
+
+- tapOn:
+    id: "login-submit-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "monthly-calendar-screen"
+    timeout: 20000
+
+# 2. Ir a Perfil
+- tapOn:
+    id: "tab-perfil"
+
+- extendedWaitUntil:
+    visible:
+      id: "profile-screen"
+    timeout: 10000
+
+# 3. Abrir modal de avatar y verificar título corregido "Foto de Perfil"
+- tapOn:
+    id: "profile-athlete-hero-avatar-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "profile-avatar-source-title"
+    timeout: 10000
+
+- assertVisible:
+    text: "Foto de Perfil"
+
+- assertVisible:
+    text: "Elige cómo actualizar tu foto de avatar"
+
+- assertNotVisible:
+    text: "Fotos de Progreso"
+
+- tapOn:
+    id: "profile-avatar-source-cancel-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "profile-screen"
+    timeout: 5000
+
+# 4. Verificar Datos Físicos arriba del pliegue y nota contextual KG / LB
+- assertVisible:
+    id: "profile-physical-data-card"
+
+- assertVisible:
+    id: "edit-profile-button"
+
+- scrollUntilVisible:
+    element:
+      id: "profile-gym-prefs-unit-hint"
+    direction: DOWN
+    timeout: 10000
+
+# 5. Entrar en PlateSettings y verificar nota sincronizada de unidad
+- scrollUntilVisible:
+    element:
+      id: "plate-settings-navigation-button"
+    direction: DOWN
+    timeout: 10000
+
+- tapOn:
+    id: "plate-settings-navigation-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "plate-settings-screen"
+    timeout: 10000
+
+- assertVisible:
+    id: "plate-settings-unit-hint"
+
+- tapOn:
+    id: "back-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "profile-screen"
+    timeout: 10000
+
+# 6. Entrar en DataManagement y volver a Perfil
+- scrollUntilVisible:
+    element:
+      id: "open-data-management-button"
+    direction: DOWN
+    timeout: 10000
+
+- tapOn:
+    id: "open-data-management-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "data-management-screen"
+    timeout: 10000
+
+- tapOn:
+    id: "back-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "profile-screen"
+    timeout: 10000
+
+# 7. Verificar etiquetas del modal de Logout (Cancelar / Salir) y cerrar sesión
+- scrollUntilVisible:
+    element:
+      id: "logout-button"
+    direction: DOWN
+    timeout: 15000
+
+- tapOn:
+    id: "logout-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "logout-confirmation-modal-content"
+    timeout: 5000
+
+- assertVisible:
+    text: "Cancelar"
+
+- assertVisible:
+    text: "Salir"
+
+- tapOn:
+    id: "logout-cancel-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "profile-screen"
+    timeout: 5000
+
+- tapOn:
+    id: "logout-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "logout-confirm-button"
+    timeout: 5000
+
+- tapOn:
+    id: "logout-confirm-button"
+
+- extendedWaitUntil:
+    visible:
+      id: "welcome-screen"
+    timeout: 15000
